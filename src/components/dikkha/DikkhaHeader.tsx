@@ -27,10 +27,15 @@ export function DikkhaHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+        {checkoutEnabled && (
+          <Link href={`${base}/checkout`} className="whitespace-nowrap rounded-full bg-dk-primary px-3 py-1 text-sm font-medium text-dk-on-primary">
+            {t.nav.buyCoins}
+          </Link>
+        )}
         {checkoutEnabled && ready && (
           current ? (
             <button onClick={session.signOut} className="text-sm text-dk-muted hover:text-dk-ink">
-              {current.name ? `${current.name} · ` : ""}{t.auth.signOut}
+              {current.name && <span className="hidden sm:inline">{current.name} · </span>}{t.auth.signOut}
             </button>
           ) : (
             <Link href={`${base}/signin`} className="text-sm font-medium text-dk-primary-ink hover:underline">

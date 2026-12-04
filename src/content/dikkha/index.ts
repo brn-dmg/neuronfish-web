@@ -55,7 +55,7 @@ export const en = {
     description: "Dikkha explains your Class 9–10 NCTB book in Bangla, chapter by chapter, with practice and model tests. Built for SSC 2027. Start free.",
     ogAlt: "Dikkha, the AI study assistant, with Baghu",
   },
-  nav: { how: "How it works", prices: "Prices", parents: "For parents", faq: "FAQ" },
+  nav: { how: "How it works", prices: "Prices", parents: "For parents", faq: "FAQ", buyCoins: "Buy Coins" },
   checkout,
   home: {
     hero: {
@@ -178,7 +178,7 @@ export const bn: DeepPartial<Content> = {
     description: "তোমার বইয়ের অধ্যায় ধরে বাংলায় ব্যাখ্যা, প্র্যাকটিস আর মডেল টেস্ট। ক্লাস ৯–১০, SSC ২০২৭। বিনামূল্যে শুরু করো।",
     ogAlt: "Dikkha: AI পড়ার সহকারী, সঙ্গে বাঘু",
   },
-  nav: { how: "কীভাবে কাজ করে", prices: "দাম", parents: "অভিভাবকদের জন্য", faq: "প্রশ্নোত্তর" },
+  nav: { how: "কীভাবে কাজ করে", prices: "দাম", parents: "অভিভাবকদের জন্য", faq: "প্রশ্নোত্তর", buyCoins: "কয়েন কিনুন" },
   home: {
     hero: {
       chip: "SSC ২০২৭ · {n} দিন বাকি",
