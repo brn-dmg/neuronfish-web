@@ -6,6 +6,7 @@ export type CheckoutErrorDetail =
   | "order_not_open"
   | "trx_id_invalid"
   | "trx_id_duplicate"
+  | "payer_msisdn_invalid"
   | "payment_in_progress"
   | "too_many_attempts"
   | "Token expired"
