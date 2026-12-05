@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { normalizePhone } from "@/lib/auth/types"
+import { latinDigits, normalizePhone } from "@/lib/auth/types"
 import { canPay } from "@/lib/checkout/canPay"
 import { CheckoutApiError } from "@/lib/checkout/errors"
 import type { CheckoutApi, Order, Package, Payment } from "@/lib/checkout/types"
@@ -106,7 +106,7 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
 
   async function submit(order: Order, trx: string, payer: string): Promise<ErrKey | null> {
     try {
-      const r = await api.submitTrx(order.order_code, { trx_id: trx.trim().toUpperCase(), payer_msisdn: payer })
+      const r = await api.submitTrx(order.order_code, { trx_id: latinDigits(trx).trim().toUpperCase(), payer_msisdn: payer })
       const balance = await api.getWallet().then((w) => w.coins_balance, () => r.coins_balance)
       setView({ v: "done", payment: r.payment, balance })
       return null

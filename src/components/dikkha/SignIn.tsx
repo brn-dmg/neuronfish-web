@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { formLang, getContent } from "@/content/dikkha"
 import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
-import { normalizePhone, type VerifyOtpResult } from "@/lib/auth"
+import { latinDigits, normalizePhone, type VerifyOtpResult } from "@/lib/auth"
 import { CheckoutApiError } from "@/lib/checkout/errors"
 import { DIKKHA_PLAY_STORE_URL } from "@/lib/constants"
 import { GoogleButton } from "./GoogleButton"
@@ -79,7 +79,7 @@ export function SignIn({ lang }: { lang: Lang }) {
     session.signIn(r, r.user?.name ?? null)
   }
 
-  const verify = () => run(async () => finish(await auth.verifyOtp(normalizePhone(phone)!, otp.trim())))
+  const verify = () => run(async () => finish(await auth.verifyOtp(normalizePhone(phone)!, latinDigits(otp.trim()))))
   const google = (idToken: string) => run(async () => finish(await auth.googleSignIn(idToken)))
 
   if (!ready) return null

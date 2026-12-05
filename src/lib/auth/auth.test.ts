@@ -5,7 +5,7 @@ import type { CheckoutApi } from "../checkout/types.ts"
 import { withRefresh } from "../checkout/withRefresh.ts"
 import { createMockAuth, MOCK_GOOGLE_NEW_TOKEN, MOCK_GOOGLE_TOKEN, MOCK_OTP } from "./mock.ts"
 import { createSession } from "./session.ts"
-import { normalizePhone } from "./types.ts"
+import { latinDigits, normalizePhone } from "./types.ts"
 
 const memory = () => {
   const m = new Map<string, string>()
@@ -16,6 +16,8 @@ test("phone numbers are normalized like the backend does", () => {
   assert.equal(normalizePhone("01712345678"), "+8801712345678")
   assert.equal(normalizePhone("+880 1712-345678"), "+8801712345678")
   assert.equal(normalizePhone("8801712345678"), "+8801712345678")
+  assert.equal(normalizePhone("০১৭১২৩৪৫৬৭৮"), "+8801712345678")
+  assert.equal(latinDigits("৯A০z৫"), "9A0z5")
   assert.equal(normalizePhone("0171234567"), null)
   assert.equal(normalizePhone("01212345678"), null)
 })
