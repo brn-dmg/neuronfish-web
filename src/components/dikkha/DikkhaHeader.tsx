@@ -15,7 +15,7 @@ export function DikkhaHeader() {
   const base = lang === "en" ? "/dikkha/en" : "/dikkha"
   return (
     <header className="border-b border-dk-line bg-dk-surface" lang={lang}>
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
+      <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-2">
         <Link href={base} className="text-xl font-semibold text-dk-primary">
           {t.brand}
         </Link>
@@ -26,16 +26,22 @@ export function DikkhaHeader() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 whitespace-nowrap sm:gap-3">
         {checkoutEnabled && (
-          <Link href={`${base}/checkout`} className="whitespace-nowrap rounded-full bg-dk-primary px-3 py-1 text-sm font-medium text-dk-on-primary">
+          <Link href={`${base}/checkout`} className="rounded-full bg-dk-primary px-3 py-1 text-sm font-medium text-dk-on-primary">
             {t.nav.buyCoins}
           </Link>
         )}
         {checkoutEnabled && ready && (
           current ? (
             <button onClick={session.signOut} className="text-sm text-dk-muted hover:text-dk-ink">
-              {current.name && <span className="hidden sm:inline">{current.name} · </span>}{t.auth.signOut}
+              {current.name && (
+                <>
+                  <span className="hidden max-w-32 truncate align-bottom sm:inline-block">{current.name}</span>
+                  <span className="hidden sm:inline"> · </span>
+                </>
+              )}
+              {t.auth.signOut}
             </button>
           ) : (
             <Link href={`${base}/signin`} className="text-sm font-medium text-dk-primary-ink hover:underline">
