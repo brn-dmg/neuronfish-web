@@ -46,6 +46,8 @@ export type CheckoutCopy = {
 
 export type CheckoutBrand = {
   name: string
+  /** For digits and times, e.g. "bn-BD". Omit for plain Latin digits and the browser's time format. */
+  locale?: string
   homeHref: string
   copy: CheckoutCopy
 }

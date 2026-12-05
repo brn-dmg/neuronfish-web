@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { normalizePhone } from "@/lib/auth/types"
+import { latinDigits, normalizePhone } from "@/lib/auth/types"
 import { canPay } from "@/lib/checkout/canPay"
 import { CheckoutApiError } from "@/lib/checkout/errors"
 import type { CheckoutApi, Order, Package, Payment } from "@/lib/checkout/types"
@@ -35,6 +35,8 @@ function errKey(e: unknown): ErrKey {
     default: return "generic"
   }
 }
+
+const num = (n: number, locale?: string) => (locale ? n.toLocaleString(locale, { useGrouping: false }) : String(n))
 
 // Colors come from the layout's --ck-* variables, never from the brand config.
 const card = "rounded-2xl border border-(color:--ck-line) bg-(color:--ck-surface) p-5"
@@ -104,7 +106,7 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
 
   async function submit(order: Order, trx: string, payer: string): Promise<ErrKey | null> {
     try {
-      const r = await api.submitTrx(order.order_code, { trx_id: trx.trim().toUpperCase(), payer_msisdn: payer })
+      const r = await api.submitTrx(order.order_code, { trx_id: latinDigits(trx).trim().toUpperCase(), payer_msisdn: payer })
       const balance = await api.getWallet().then((w) => w.coins_balance, () => r.coins_balance)
       setView({ v: "done", payment: r.payment, balance })
       return null
@@ -143,10 +145,10 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
           {view.packages.map((p) => (
             <button key={p.package_id} onClick={() => pick(p)} className={`${card} flex w-full items-center justify-between text-left`}>
               <span className="flex flex-col gap-1">
-                <span className={`${coinPill} self-start`}>{fill(t.coins, { coins: p.coins })}</span>
-                {p.bonus_coins > 0 && <span className="text-sm text-(color:--ck-muted)">{fill(t.bonus, { bonus: p.bonus_coins })}</span>}
+                <span className={`${coinPill} self-start`}>{fill(t.coins, { coins: num(p.coins, brand.locale) })}</span>
+                {p.bonus_coins > 0 && <span className="text-sm text-(color:--ck-muted)">{fill(t.bonus, { bonus: num(p.bonus_coins, brand.locale) })}</span>}
               </span>
-              <span className="text-lg font-semibold">৳{p.amount_bdt}</span>
+              <span className="text-lg font-semibold">৳{num(p.amount_bdt, brand.locale)}</span>
             </button>
           ))}
         </div>
@@ -159,7 +161,7 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
         </div>
       )}
 
-      {view.v === "order" && canPay(view.order) && <OrderView key={view.order.order_code} order={view.order} t={t} onSubmit={submit} onChange={() => changePackage(view.order)} />}
+      {view.v === "order" && canPay(view.order) && <OrderView key={view.order.order_code} order={view.order} t={t} locale={brand.locale} onSubmit={submit} onChange={() => changePackage(view.order)} />}
 
       {view.v === "expired" && (
         <div className={`${card} space-y-3`}>
@@ -174,12 +176,12 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
   )
 }
 
-function OrderView({ order, t, onSubmit, onChange }: { order: Order; t: CheckoutCopy; onSubmit: (o: Order, trx: string, payer: string) => Promise<ErrKey | null>; onChange: () => Promise<ErrKey | null> }) {
+function OrderView({ order, t, locale, onSubmit, onChange }: { order: Order; t: CheckoutCopy; locale?: string; onSubmit: (o: Order, trx: string, payer: string) => Promise<ErrKey | null>; onChange: () => Promise<ErrKey | null> }) {
   const [trx, setTrx] = useState("")
   const [payer, setPayer] = useState("")
   const [error, setError] = useState<ErrKey | null>(null)
   const [busy, setBusy] = useState(false)
-  const time = new Date(order.expires_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  const time = new Date(order.expires_at).toLocaleTimeString(locale ?? [], { hour: "2-digit", minute: "2-digit" })
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
@@ -194,8 +196,8 @@ function OrderView({ order, t, onSubmit, onChange }: { order: Order; t: Checkout
     <div className="space-y-5">
       <div className={`${card} space-y-4`}>
         <div className="flex items-center justify-between">
-          <span className={coinPill}>{fill(t.coins, { coins: order.coins })}</span>
-          <span className="text-lg font-semibold">৳{order.amount_bdt}</span>
+          <span className={coinPill}>{fill(t.coins, { coins: num(order.coins, locale) })}</span>
+          <span className="text-lg font-semibold">৳{num(order.amount_bdt, locale)}</span>
         </div>
         <p className="font-medium">{t.partnerLine}</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -234,7 +236,7 @@ function Done({ payment, balance, brand }: { payment: Payment; balance: number; 
       <h2>{added ? t.doneAddedTitle : t.donePendingTitle}</h2>
       <p>{added ? t.doneAddedBody : t.donePendingBody}</p>
       <div className="text-sm text-(color:--ck-muted)">{t.orderCode}: {payment.order_code}</div>
-      <div><span className={coinPill}>{fill(t.balance, { coins: balance })}</span></div>
+      <div><span className={coinPill}>{fill(t.balance, { coins: num(balance, brand.locale) })}</span></div>
       <a className={`${primary} block text-center`} href={brand.homeHref}>{t.backHome}</a>
     </div>
   )
