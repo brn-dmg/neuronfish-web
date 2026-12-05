@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { normalizePhone } from "@/lib/auth/types"
+import { canPay } from "@/lib/checkout/canPay"
 import { CheckoutApiError } from "@/lib/checkout/errors"
 import type { CheckoutApi, Order, Package, Payment } from "@/lib/checkout/types"
 import type { CheckoutBrand, CheckoutCopy } from "./brand"
@@ -23,6 +24,7 @@ function errKey(e: unknown): ErrKey {
   switch (e.detail) {
     case "network_error": return "network"
     case "trx_id_invalid": return "invalidTrx"
+    case "payer_msisdn_invalid": return "invalidPayer"
     case "trx_id_duplicate": return "duplicateTrx"
     case "payment_in_progress": return "paymentInProgress"
     case "too_many_attempts": return "tooManyAttempts"
@@ -150,7 +152,14 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
         </div>
       )}
 
-      {view.v === "order" && <OrderView key={view.order.order_code} order={view.order} t={t} onSubmit={submit} onChange={() => changePackage(view.order)} />}
+      {view.v === "order" && !canPay(view.order) && (
+        <div className={`${card} space-y-3`}>
+          <p role="alert" className="text-(color:--ck-bad)!">{t.errors.payNotReady}</p>
+          <button className={primary} onClick={() => go()}>{t.retry}</button>
+        </div>
+      )}
+
+      {view.v === "order" && canPay(view.order) && <OrderView key={view.order.order_code} order={view.order} t={t} onSubmit={submit} onChange={() => changePackage(view.order)} />}
 
       {view.v === "expired" && (
         <div className={`${card} space-y-3`}>

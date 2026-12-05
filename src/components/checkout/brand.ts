@@ -38,6 +38,7 @@ export type CheckoutCopy = {
     orderNotOpen: string
     orderNotFound: string
     invalidPackage: string
+    payNotReady: string
     network: string
     generic: string
   }

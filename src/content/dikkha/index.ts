@@ -41,6 +41,7 @@ const checkout: CheckoutCopy = {
     orderNotOpen: "That order is already closed.",
     orderNotFound: "We could not find that order.",
     invalidPackage: "That package is not available. Choose another.",
+    payNotReady: "Payment is not ready yet. Please do not send any money. Try again later.",
     network: "No connection. Check your internet and try again.",
     generic: "Something went wrong. Try again.",
   },
