@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { formLang, getContent } from "@/content/dikkha"
+import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
 import { normalizePhone, type VerifyOtpResult } from "@/lib/auth"
 import { CheckoutApiError } from "@/lib/checkout/errors"
@@ -35,7 +36,7 @@ const button = "w-full rounded-xl bg-dk-primary px-4 py-3 text-base font-medium 
 
 export function SignIn({ lang }: { lang: Lang }) {
   const t = getContent(lang).auth
-  const textLang = formLang(lang) // the form is English until its Bangla text is supplied
+  const textLang = formLang(lang) // English if the Bangla form text is ever missing
   const { ready, session, current, auth } = useSession()
   const [step, setStep] = useState<"phone" | "otp" | "needs-setup">("phone")
   const [phone, setPhone] = useState("")
@@ -145,7 +146,7 @@ export function SignIn({ lang }: { lang: Lang }) {
       {step === "otp" && (
         <div className="flex justify-between text-sm text-dk-primary-ink">
           <button type="button" onClick={send} disabled={busy || wait > 0} className="disabled:text-dk-muted">
-            {wait > 0 ? t.sendAgainIn.replace("{n}", String(wait)) : t.sendAgain}
+            {wait > 0 ? t.sendAgainIn.replace("{n}", digits(wait, textLang)) : t.sendAgain}
           </button>
           <button type="button" onClick={() => { setStep("phone"); setOtp(""); setError(null); setWait(0) }}>
             {t.changeNumber}
