@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { getContent } from "@/content/dikkha"
 import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
@@ -19,9 +20,9 @@ async function loadPackages(): Promise<Package[]> {
   }
 }
 
-// No checkout link on purpose: the checkout is hidden until the API is live (J2-6, J2-11).
 export async function Prices({ lang }: { lang: Lang }) {
-  const t = getContent(lang).home.prices
+  const { home, nav } = getContent(lang)
+  const t = home.prices
   const packages = await loadPackages()
   const card = "rounded-xl border border-dk-line bg-dk-bg px-4 py-4"
   return (
@@ -51,6 +52,11 @@ export async function Prices({ lang }: { lang: Lang }) {
             </div>
           )}
         </div>
+        {checkoutEnabled && (
+          <Link href={lang === "en" ? "/dikkha/en/checkout" : "/dikkha/checkout"} className="justify-self-start rounded-xl bg-dk-primary px-5 py-3 font-medium text-dk-on-primary">
+            {nav.buyCoins}
+          </Link>
+        )}
       </div>
     </section>
   )
