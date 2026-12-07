@@ -23,7 +23,11 @@ export function Story({ lang }: { lang: Lang }) {
       setCur(index)
     }
     addEventListener("scroll", onScroll, { passive: true })
-    return () => removeEventListener("scroll", onScroll)
+    const first = requestAnimationFrame(onScroll) // a reload can land mid-section
+    return () => {
+      cancelAnimationFrame(first)
+      removeEventListener("scroll", onScroll)
+    }
   }, [])
 
   const scr = (i: number) => (cur === i ? "scr on" : "scr")

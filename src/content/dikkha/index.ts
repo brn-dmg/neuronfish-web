@@ -21,6 +21,7 @@ const checkout: CheckoutCopy = {
   payerLabel: "bKash number you paid from",
   submit: "I have paid",
   changePackage: "Choose a different package",
+  openOrder: "You already have an unpaid order, shown here. For a different pack, use the link at the bottom.",
   expiredTitle: "This order expired",
   expiredBody: "If you have not paid, nothing was charged. If you already sent money, do not pay again. Keep your TrxID.",
   newOrder: "Start a new order",
@@ -130,7 +131,7 @@ export const en = {
       points: [
         { title: "A weekly SMS report", body: "How many days your child studied and how preparation is going, in plain words." },
         { title: "Chat is never shown", body: "A student's questions stay their own." },
-        { title: "Coins go to your child's account", body: "Pay with your bKash, and the Coins are added to your child's account." },
+        { title: "Coins go to your child's account", body: "Pay with your bKash, and the Coins are added to your child's account.", bodySoon: "Soon you can pay with your bKash here, and the Coins go to your child's account." },
       ],
       smsLabel: "Sample SMS · Friday",
       sms: "Dikkha: Rafi studied 5 days this week. Readiness is 54%, up 3% from last week.",
@@ -257,7 +258,7 @@ export const bn: DeepPartial<Content> = {
       points: [
         { title: "প্রতি সপ্তাহে একটি SMS রিপোর্ট", body: "সন্তান কত দিন পড়েছে আর প্রস্তুতি কেমন, সহজ ভাষায় জানবেন।" },
         { title: "চ্যাট কখনো দেখানো হয় না", body: "শিক্ষার্থীর ব্যক্তিগত প্রশ্ন তার নিজেরই থাকে।" },
-        { title: "সন্তানের অ্যাকাউন্টেই কয়েন", body: "আপনার বিকাশ দিয়ে পেমেন্ট করলে কয়েন যোগ হবে সন্তানের অ্যাকাউন্টে।" },
+        { title: "সন্তানের অ্যাকাউন্টেই কয়েন", body: "আপনার বিকাশ দিয়ে পেমেন্ট করলে কয়েন যোগ হবে সন্তানের অ্যাকাউন্টে।", bodySoon: "শিগগিরই আপনার বিকাশ দিয়ে এখানে পেমেন্ট করা যাবে, কয়েন যোগ হবে সন্তানের অ্যাকাউন্টে।" },
       ],
       smsLabel: "নমুনা SMS · শুক্রবার",
       sms: "Dikkha: এই সপ্তাহে রাফি ৫ দিন পড়েছে। প্রস্তুতি ৫৪%, গত সপ্তাহের চেয়ে ৩% বেশি।",
@@ -294,6 +295,7 @@ export const bn: DeepPartial<Content> = {
     payerLabel: "যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছ",
     submit: "টাকা পাঠিয়েছি",
     changePackage: "অন্য প্যাক বেছে নাও",
+    openOrder: "তোমার আগের একটা অর্ডার এখনো বাকি আছে, সেটাই দেখানো হচ্ছে। অন্য প্যাক চাইলে নিচের লিংকে চাপো।",
     expiredTitle: "অর্ডারের সময় শেষ",
     expiredBody: "টাকা না পাঠিয়ে থাকলে কিছুই কাটা হয়নি। টাকা পাঠিয়ে থাকলে আবার পাঠিও না। TrxID রেখে দাও।",
     newOrder: "নতুন অর্ডার করো",

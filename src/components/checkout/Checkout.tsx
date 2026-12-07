@@ -83,7 +83,9 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
 
   async function pick(pkg: Package) {
     try {
-      setView({ v: "order", order: await api.createOrder(pkg.package_id) })
+      const order = await api.createOrder(pkg.package_id)
+      sessionStorage.removeItem("ck-pack")
+      setView({ v: "order", order })
     } catch (e) {
       await go(errKey(e))
     }
@@ -213,7 +215,7 @@ function Packs({ packages, balance, account, notice, brand, onPick }: { packages
       {account}
       {notice && <p role="alert" className="ck-err">{t.errors[notice]}</p>}
       {packages.map((p, i) => (
-        <button key={p.package_id} type="button" className="ck-pack" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+        <button key={p.package_id} type="button" className="ck-pack" aria-pressed={i === selected} onClick={() => { sessionStorage.setItem("ck-pack", p.package_id); setSelected(i) }}>
           <i aria-hidden />
           <span>
             <span>
@@ -236,6 +238,8 @@ function Packs({ packages, balance, account, notice, brand, onPick }: { packages
 }
 
 function OrderView({ order, t, locale, account, onSubmit, onChange }: { order: Order; t: CheckoutCopy; locale?: string; account: React.ReactNode; onSubmit: (o: Order, trx: string, payer: string) => Promise<ErrKey | null>; onChange: () => Promise<ErrKey | null> }) {
+  // A different pack was chosen elsewhere, but an unpaid order is still open.
+  const [otherPack] = useState(() => (sessionStorage.getItem("ck-pack") ?? order.package_id) !== order.package_id)
   const [trx, setTrx] = useState("")
   const [payer, setPayer] = useState("")
   const [error, setError] = useState<ErrKey | null>(null)
@@ -259,6 +263,7 @@ function OrderView({ order, t, locale, account, onSubmit, onChange }: { order: O
         <span className="ck-amount">৳{num(order.amount_bdt, locale)}</span>
       </div>
       {account}
+      {otherPack && <p role="status" className="ck-partner">{t.openOrder}</p>}
       <p className="ck-partner">{t.partnerLine}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={order.qr_image_url} alt={t.qrAlt} width={240} height={240} className="ck-qr" />

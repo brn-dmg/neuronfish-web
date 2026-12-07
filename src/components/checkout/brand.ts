@@ -18,6 +18,7 @@ export type CheckoutCopy = {
   payerLabel: string
   submit: string
   changePackage: string
+  openOrder: string
   expiredTitle: string
   expiredBody: string
   newOrder: string
