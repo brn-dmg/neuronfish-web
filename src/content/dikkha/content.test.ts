@@ -23,10 +23,10 @@ test("language paths", () => {
 
 test("Bangla lists replace the English list as a whole", () => {
   const c = getContent("bn")
-  assert.ok(Array.isArray(c.home.how.steps))
-  assert.equal(c.home.how.steps.length, 3)
-  assert.equal(c.home.how.steps[0].title, bn.home?.how?.steps?.[0]?.title)
-  assert.equal(getContent("en").home.how.steps[0].title, "Today's work")
+  assert.ok(Array.isArray(c.home.story.steps))
+  assert.equal(c.home.story.steps.length, 4)
+  assert.equal(c.home.story.steps[0].title, bn.home?.story?.steps?.[0]?.title)
+  assert.equal(getContent("en").home.story.steps[0].title, "Stuck on a line? Ask right there")
 })
 
 test("sign-in and checkout have Bangla for every string", () => {

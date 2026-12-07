@@ -1,7 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { Shell } from "@/components/checkout/Shell"
 import { formLang, getContent } from "@/content/dikkha"
+import { dikkhaArt } from "@/content/dikkha/brand"
 import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
 import { latinDigits, normalizePhone, type VerifyOtpResult } from "@/lib/auth"
@@ -29,15 +31,13 @@ function errorKey(e: unknown): keyof Errors {
   }
 }
 
+const OTP_LENGTH = 6
 const RESEND_SECONDS = 60 // the app waits 60 s too; the backend allows 3 codes per phone per hour
-
-const input = "w-full rounded-xl border border-dk-line-strong bg-dk-surface px-3 py-3 text-base outline-none focus:border-dk-primary focus:ring-2 focus:ring-dk-primary/30"
-const button = "w-full rounded-xl bg-dk-primary px-4 py-3 text-base font-medium text-dk-on-primary disabled:opacity-60"
 
 export function SignIn({ lang }: { lang: Lang }) {
   const t = getContent(lang).auth
   const textLang = formLang(lang) // English if the Bangla form text is ever missing
-  const { ready, session, current, auth } = useSession()
+  const { ready, session, auth } = useSession()
   const [step, setStep] = useState<"phone" | "otp" | "needs-setup">("phone")
   const [phone, setPhone] = useState("")
   const [otp, setOtp] = useState("")
@@ -51,13 +51,22 @@ export function SignIn({ lang }: { lang: Lang }) {
     return () => clearTimeout(id)
   }, [wait])
 
+  const otpInput = useRef<HTMLInputElement>(null)
+  const clearOtp = () => {
+    setOtp("")
+    otpInput.current?.focus()
+  }
+
   async function run(fn: () => Promise<void>) {
     setBusy(true)
     setError(null)
     try {
       await fn()
     } catch (e) {
-      setError(errorKey(e))
+      const key = errorKey(e)
+      setError(key)
+      // The boxes are full, so a bad code must go before a new one can be typed.
+      if (key === "invalidOtp" || key === "otpExpired") clearOtp()
     } finally {
       setBusy(false)
     }
@@ -70,6 +79,7 @@ export function SignIn({ lang }: { lang: Lang }) {
       await auth.sendOtp(normalized)
       setStep("otp")
       setWait(RESEND_SECONDS)
+      clearOtp() // a resent code replaces the old one
     })
 
   // Phone code and Google give the same result.
@@ -84,75 +94,86 @@ export function SignIn({ lang }: { lang: Lang }) {
 
   if (!ready) return null
 
-  if (current) {
-    return (
-      <div lang={textLang} className="space-y-4">
-        <p>
-          {t.signedInAs}{current.name && <> <strong>{current.name}</strong></>}
-        </p>
-        <button className={button} onClick={session.signOut}>
-          {t.signOut}
-        </button>
-      </div>
-    )
-  }
+  const restart = () => { setStep("phone"); setOtp(""); setError(null); setWait(0) }
+  const shell = (screen: "signin" | "code" | "setup", children: React.ReactNode) => (
+    <div lang={textLang}>
+      <Shell title={screen === "setup" ? t.title : t.heads[screen]} art={dikkhaArt[screen]}>{children}</Shell>
+    </div>
+  )
 
   if (step === "needs-setup") {
-    return (
-      <div lang={textLang} className="space-y-4">
-        <h2 className="text-xl font-semibold">{t.needsSetupTitle}</h2>
-        <p className="text-dk-muted!">{t.needsSetupBody}</p>
-        <a className={`${button} block text-center`} href={DIKKHA_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+    return shell("setup", (
+      <>
+        <h2>{t.needsSetupTitle}</h2>
+        <p className="ck-muted">{t.needsSetupBody}</p>
+        <a className="ck-btn" href={DIKKHA_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
           {t.getApp}
         </a>
-        <button type="button" className="w-full text-sm text-dk-primary-ink" onClick={() => { setStep("phone"); setOtp(""); setError(null); setWait(0) }}>
+        <button type="button" className="ck-link" onClick={restart}>
           {t.changeNumber}
         </button>
-      </div>
-    )
+      </>
+    ))
   }
 
-  return (
-    <form
-      lang={textLang}
-      className="space-y-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (step === "phone") send()
-        else verify()
-      }}
-    >
-      <h2 className="text-xl font-semibold">{t.title}</h2>
-      {step === "phone" ? (
-        <label className="block space-y-1">
-          <span className="text-sm text-dk-muted">{t.phoneLabel}</span>
-          <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-        </label>
-      ) : (
-        <label className="block space-y-1">
-          <span className="text-sm text-dk-muted">{t.otpLabel}</span>
-          <input className={input} inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} required />
-        </label>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-dk-bad!">
-          {t.errors[error]}
-        </p>
-      )}
-      <button className={button} disabled={busy}>
-        {step === "phone" ? t.sendCode : t.verify}
-      </button>
+  return shell(step === "phone" ? "signin" : "code", (
+    <>
+      <h2>{step === "phone" ? t.title : t.otpLabel}</h2>
       {step === "phone" && <GoogleButton onCredential={google} disabled={busy} orLabel={t.or} />}
-      {step === "otp" && (
-        <div className="flex justify-between text-sm text-dk-primary-ink">
-          <button type="button" onClick={send} disabled={busy || wait > 0} className="disabled:text-dk-muted">
-            {wait > 0 ? t.sendAgainIn.replace("{n}", digits(wait, textLang)) : t.sendAgain}
-          </button>
-          <button type="button" onClick={() => { setStep("phone"); setOtp(""); setError(null); setWait(0) }}>
-            {t.changeNumber}
-          </button>
-        </div>
-      )}
-    </form>
-  )
+      <form
+        className="ck-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (step === "phone") send()
+          else verify()
+        }}
+      >
+        {step === "phone" ? (
+          <label>
+            {t.phoneLabel}
+            <input type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          </label>
+        ) : (
+          // Six boxes drawn over one real input, so paste and SMS auto-fill keep working.
+          <div className="ck-otp">
+            {Array.from({ length: OTP_LENGTH }, (_, i) => (
+              <span key={i} aria-hidden className={i === Math.min(otp.length, OTP_LENGTH - 1) ? "at" : undefined}>{otp[i]}</span>
+            ))}
+            <input
+              ref={otpInput}
+              aria-label={t.otpLabel}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/[^0-9০-৯]/g, "").slice(0, OTP_LENGTH))}
+              // Keep the caret at the end; a real selection (to replace the code) is left alone.
+              onSelect={(e) => {
+                const el = e.currentTarget
+                if (el.selectionStart === el.selectionEnd) el.setSelectionRange(el.value.length, el.value.length)
+              }}
+            />
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="ck-err">
+            {t.errors[error]}
+          </p>
+        )}
+        <button className="ck-btn" disabled={busy || (step === "otp" && otp.length < OTP_LENGTH)}>
+          {step === "phone" ? t.sendCode : t.verify}
+        </button>
+        {step === "otp" && (
+          <div className="ck-links">
+            <button type="button" className="ck-link" onClick={send} disabled={busy || wait > 0}>
+              {wait > 0 ? t.sendAgainIn.replace("{n}", digits(wait, textLang)) : t.sendAgain}
+            </button>
+            <button type="button" className="ck-link" onClick={restart}>
+              {t.changeNumber}
+            </button>
+          </div>
+        )}
+      </form>
+    </>
+  ))
 }

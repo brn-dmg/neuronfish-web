@@ -1,29 +1,42 @@
 import { dikkhaJsonLd } from "@/content/dikkha/seo"
 import type { Lang } from "@/content/dikkha/lang"
 import { JsonLd } from "./JsonLd"
-import { CardGrid } from "./home/CardGrid"
-import { ChatDemo } from "./home/ChatDemo"
+import { ChapterMap } from "./home/ChapterMap"
 import { Faq } from "./home/Faq"
 import { FinalCta } from "./home/FinalCta"
+import { Groups } from "./home/Groups"
 import { Hero } from "./home/Hero"
-import { HowItWorks } from "./home/HowItWorks"
+import { LearningStyle } from "./home/LearningStyle"
+import { Motion } from "./home/Motion"
 import { Parents } from "./home/Parents"
-import { Prices } from "./home/Prices"
+import { Pricing } from "./home/Pricing"
+import { Questions } from "./home/Questions"
+import { Story } from "./home/Story"
+import { Today } from "./home/Today"
+import { Tools } from "./home/Tools"
 
-// The product page, in the order of grill Q109 (the "Proof" block was dropped). The footer is in the layout.
+// The product page. The header and footer are in the layout.
 export function DikkhaHome({ lang }: { lang: Lang }) {
   return (
-    <div lang={lang}>
-      <JsonLd data={dikkhaJsonLd(lang)} />
-      <Hero lang={lang} />
-      <ChatDemo lang={lang} />
-      <HowItWorks lang={lang} />
-      <CardGrid lang={lang} block="features" id="features" tone="surface" />
-      <CardGrid lang={lang} block="groups" id="groups" tone="bg" />
-      <Prices lang={lang} />
-      <Parents lang={lang} />
-      <Faq lang={lang} />
-      <FinalCta lang={lang} />
-    </div>
+    <>
+      <div lang={lang} className="dk-home">
+        <JsonLd data={dikkhaJsonLd(lang)} />
+        <div className="progress" aria-hidden />
+        <Hero lang={lang} />
+        <Questions lang={lang} />
+        <Story lang={lang} />
+        <LearningStyle lang={lang} />
+        <ChapterMap lang={lang} />
+        <Today lang={lang} />
+        <Tools lang={lang} />
+        <Groups lang={lang} />
+        <Parents lang={lang} />
+        <Faq lang={lang} />
+        <FinalCta lang={lang} />
+        <Motion />
+      </div>
+      {/* Outside .dk-home, so the page's section styles do not reach into the pop-up. */}
+      <Pricing lang={lang} />
+    </>
   )
 }

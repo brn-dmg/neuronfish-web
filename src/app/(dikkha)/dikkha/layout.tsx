@@ -2,11 +2,13 @@ import { Hind_Siliguri, Outfit } from "next/font/google"
 import { DikkhaHeader } from "@/components/dikkha/DikkhaHeader"
 import { DikkhaFooter } from "@/components/dikkha/DikkhaFooter"
 import { SessionProvider } from "@/components/dikkha/SessionProvider"
+import "./dikkha.css"
+import "./pricing.css"
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" })
 const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-hind-siliguri",
 })
 

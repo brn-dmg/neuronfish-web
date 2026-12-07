@@ -37,9 +37,9 @@ for (const lang of ["bn", "en"] as const) {
 }
 
 test("the FAQ answer follows the checkout flag, whatever the environment says", () => {
-  const bkash = (on: boolean) => node<Faq>("en", "FAQPage", on)!.mainEntity.find((q) => q.name.includes("bKash"))!.acceptedAnswer.text
-  assert.match(bkash(false), /available on this website soon/)
-  assert.match(bkash(true), /You can buy Coins on this website with bKash/)
+  const bkash = (on: boolean) => node<Faq>("en", "FAQPage", on)!.mainEntity.find((q) => q.name.includes("how do I buy"))!.acceptedAnswer.text
+  assert.match(bkash(false), /on this website with bKash is coming soon/)
+  assert.match(bkash(true), /on this website with bKash\./)
 })
 
 test("the two languages have different application ids", () => {

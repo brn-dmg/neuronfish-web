@@ -18,6 +18,7 @@ export type CheckoutCopy = {
   payerLabel: string
   submit: string
   changePackage: string
+  openOrder: string
   expiredTitle: string
   expiredBody: string
   newOrder: string
@@ -29,6 +30,14 @@ export type CheckoutCopy = {
   backHome: string
   loading: string
   retry: string
+  step: string // {n}
+  balanceNow: string // {coins}
+  suggested: string
+  continue: string // {amount}
+  once: string
+  copy: string
+  copied: string
+  heads: { packs: string; pay: string; added: string; pending: string; expired: string }
   errors: {
     invalidPayer: string
     invalidTrx: string
@@ -44,7 +53,11 @@ export type CheckoutCopy = {
   }
 }
 
+/** The screens that can carry a picture beside the card. */
+export type CheckoutScreen = "signin" | "code" | "setup" | "loading" | "packs" | "pay" | "notready" | "added" | "pending" | "expired" | "error"
+
 export type CheckoutBrand = {
+  art?: Partial<Record<CheckoutScreen, string>> // image URL per screen
   name: string
   /** For digits and times, e.g. "bn-BD". Omit for plain Latin digits and the browser's time format. */
   locale?: string
