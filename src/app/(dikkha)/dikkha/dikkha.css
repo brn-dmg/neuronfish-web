@@ -733,7 +733,7 @@ html:has(.dk-home){-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-p
 .dk-root .lang a[aria-current=true]{color:#fff}
 .dk-root .who{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 @media(max-width:759px){.dk-root .who{display:none}}
-.dk-root .foot-thin{border-top:1px solid var(--line);background:#f6f8f4;color:var(--muted);font-size:14px;padding:24px 0}
+.dk-root .foot-thin{border-top:1px solid var(--line);background:#f6f8f4;color:var(--muted);font-size:14px;padding:14px 0}
 .dk-root .foot-thin .wrap{display:flex;flex-wrap:wrap;gap:20px}
 .dk-root .foot-thin a{color:inherit;text-transform:capitalize}
 .dk-root .foot-thin span{margin-inline-start:auto;display:flex;gap:20px}
@@ -751,3 +751,4 @@ html:has(.dk-home){-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-p
 .dk-root .fsocial a{color:var(--primary-ink);text-transform:capitalize;text-decoration:none}
 
 .dk-home :is(h3,h4){font-weight:700}
+.dk-root .signin.out,.dk-root .signin.out:hover{background:var(--bad);color:#fff;box-shadow:0 10px 24px -10px #B4231899}

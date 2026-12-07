@@ -258,34 +258,39 @@ function OrderView({ order, t, locale, account, onSubmit, onChange }: { order: O
   return (
     <>
       <Progress step={2} t={t} locale={locale} />
-      <div className="ck-row">
-        <span className="ck-tag">{fill(t.coins, { coins: num(order.coins, locale) })}</span>
-        <span className="ck-amount">৳{num(order.amount_bdt, locale)}</span>
-      </div>
-      {account}
-      {otherPack && <p role="status" className="ck-partner">{t.openOrder}</p>}
-      <p className="ck-partner">{t.partnerLine}</p>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={order.qr_image_url} alt={t.qrAlt} width={240} height={240} className="ck-qr" />
-      <p className="ck-muted">{t.scanQr}</p>
-      <Copyable label={t.merchantNumber} value={order.merchant_number} t={t} />
-      <Copyable label={t.orderCode} value={order.order_code} t={t} />
-      <p className="ck-muted ck-small">{fill(t.payBefore, { time })}</p>
+      {/* Two columns on wide screens (QR side, form side) so the step fits one screen. */}
+      <div className="ck-pay">
+        <div className="ck-col">
+          <div className="ck-row">
+            <span className="ck-tag">{fill(t.coins, { coins: num(order.coins, locale) })}</span>
+            <span className="ck-amount">৳{num(order.amount_bdt, locale)}</span>
+          </div>
+          {otherPack && <p role="status" className="ck-partner">{t.openOrder}</p>}
+          <p className="ck-partner">{t.partnerLine}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={order.qr_image_url} alt={t.qrAlt} width={240} height={240} className="ck-qr" />
+          <p className="ck-muted ck-small">{t.scanQr}</p>
+          <Copyable label={t.merchantNumber} value={order.merchant_number} t={t} />
+          <Copyable label={t.orderCode} value={order.order_code} t={t} />
+          <p className="ck-muted ck-small">{fill(t.payBefore, { time })}</p>
+        </div>
 
-      <form onSubmit={send} className="ck-form ck-divided">
-        <p className="ck-muted ck-small">{t.payHint}</p>
-        <label>
-          {t.trxLabel}
-          <input value={trx} onChange={(e) => setTrx(e.target.value)} autoCapitalize="characters" autoComplete="off" required />
-        </label>
-        <label>
-          {t.payerLabel}
-          <input type="tel" inputMode="tel" placeholder="01XXXXXXXXX" value={payer} onChange={(e) => setPayer(e.target.value)} required />
-        </label>
-        {error && <p role="alert" className="ck-err">{t.errors[error]}</p>}
-        <button className="ck-btn" disabled={busy}>{t.submit}</button>
-        <button type="button" className="ck-link" disabled={busy} onClick={async () => { setBusy(true); setError(await onChange()); setBusy(false) }}>{t.changePackage}</button>
-      </form>
+        <form onSubmit={send} className="ck-form ck-divided">
+          {account}
+          <p className="ck-muted ck-small">{t.payHint}</p>
+          <label>
+            {t.trxLabel}
+            <input value={trx} onChange={(e) => setTrx(e.target.value)} autoCapitalize="characters" autoComplete="off" required />
+          </label>
+          <label>
+            {t.payerLabel}
+            <input type="tel" inputMode="tel" placeholder="01XXXXXXXXX" value={payer} onChange={(e) => setPayer(e.target.value)} required />
+          </label>
+          {error && <p role="alert" className="ck-err">{t.errors[error]}</p>}
+          <button className="ck-btn" disabled={busy}>{t.submit}</button>
+          <button type="button" className="ck-link" disabled={busy} onClick={async () => { setBusy(true); setError(await onChange()); setBusy(false) }}>{t.changePackage}</button>
+        </form>
+      </div>
     </>
   )
 }

@@ -40,7 +40,7 @@ export function DikkhaHeader() {
             {checkoutEnabled && ready && (current ? (
               <>
                 {current.name && <span className="who">{current.name}</span>}
-                <button type="button" className="signin" onClick={session.signOut}>{t.auth.signOut}</button>
+                <button type="button" className="signin out" onClick={session.signOut}>{t.auth.signOut}</button>
               </>
             ) : (
               <Link href={`${base}/signin`} className="signin">
