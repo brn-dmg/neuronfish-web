@@ -26,7 +26,7 @@ export function Hero({ lang }: { lang: Lang }) {
     <div className="hero">
       <div className="wrap hero-grid">
         <div className="copy">
-          <ExamCountdown lang={lang} text={t.chip} fallback={t.chipNoCount} className="eyebrow" />
+          <p className="eyebrow">{t.eyebrow}</p>
           <h1 aria-label={t.title.join(" ")}>
             {t.title.map((text, i) => (
               <span key={text} className="ln" aria-hidden>
@@ -36,11 +36,10 @@ export function Hero({ lang }: { lang: Lang }) {
           </h1>
           <p className="sub">{t.body}</p>
           <PlayButton label={t.playLabel} />
-          {checkoutEnabled && (
-            <Link className="buy" href={lang === "en" ? "/dikkha/en/checkout" : "/dikkha/checkout"}>
-              <span>{t.buy}</span> <span aria-hidden>→</span>
-            </Link>
-          )}
+          {/* Always here: narrow screens hide the header links, so this opens pricing on phones. */}
+          <Link className="buy" href={lang === "en" ? "/dikkha/en#prices" : "/dikkha#prices"}>
+            <span>{checkoutEnabled ? t.buy : getContent(lang).nav.prices}</span> <span aria-hidden>→</span>
+          </Link>
         </div>
 
         {/* A sample of the app, for show only. */}
@@ -49,7 +48,7 @@ export function Hero({ lang }: { lang: Lang }) {
           <div className="hero-phone">
             <div className="ph">
               <div className="sc day">
-                <div className="apphead"><div className="h"><small>{L("শুভ সন্ধ্যা", "Good evening")}</small><b>{L("রাফি", "Rafi")}</b></div></div>
+                <div className="apphead"><div className="h"><small>{L("শুভ সন্ধ্যা", "Good evening")}</small><b>{L("রাফি", "Rafi")}</b></div><span className="apill streak">{L("টানা ৬ দিন", "6 days in a row")}</span><span className="apill coinp"><i className="cdot" />{digits(85, lang)}</span></div>
                 <div className="appbody">
                   <div className="acard">
                     <div className="row"><b>{L("আজকের কাজ", "Today's tasks")}</b><span><span className="cnt day-n" />/{digits(3, lang)}</span></div>
@@ -84,7 +83,7 @@ export function Hero({ lang }: { lang: Lang }) {
             <span>{L("বুঝিনি? চ্যাটে জিজ্ঞেস করো", "Didn't get it? Ask in Chat")}</span>
             <span>{L("ছবি তুলে জিজ্ঞেস করো", "Ask with a photo")}</span>
             <span>{L("ঠিক হয়েছে!", "That's right!")}</span>
-            <span>{L("মডেল টেস্ট দাও", "Take a model test")}</span>
+            <span><i className="cdot" />{L("কয়েন উপহার", "Coin gift")}</span>
             <span>{L("আজকের কাজ শেষ", "Today's tasks done")}</span>
           </div>
         </div>

@@ -13,9 +13,9 @@ type ErrKey = keyof CheckoutCopy["errors"]
 type View =
   | { v: "loading" }
   | { v: "error"; key: ErrKey }
-  | { v: "packages"; packages: Package[]; notice?: ErrKey }
+  | { v: "packages"; packages: Package[]; balance: number | null; notice?: ErrKey }
   | { v: "order"; order: Order }
-  | { v: "expired" }
+  | { v: "expired"; code: string }
   | { v: "done"; payment: Payment; balance: number }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""))
@@ -51,7 +51,9 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
       if (!(e instanceof CheckoutApiError && e.detail === "order_not_found")) return { v: "error", key: errKey(e) }
     }
     try {
-      return { v: "packages", packages: await api.listPackages(), notice }
+      // The balance is a nicety: without it the packs still show.
+      const [packages, balance] = await Promise.all([api.listPackages(), api.getWallet().then((w) => w.coins_balance, () => null)])
+      return { v: "packages", packages, balance, notice }
     } catch (e) {
       return { v: "error", key: errKey(e) }
     }
@@ -72,11 +74,12 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
 
   // An open order expires after 60 minutes; show it as soon as it does.
   const orderExpiry = view.v === "order" ? Date.parse(view.order.expires_at) : NaN
+  const orderCode = view.v === "order" ? view.order.order_code : ""
   useEffect(() => {
     if (Number.isNaN(orderExpiry)) return
-    const id = setTimeout(() => setView({ v: "expired" }), Math.min(2 ** 31 - 1, Math.max(0, orderExpiry - Date.now())))
+    const id = setTimeout(() => setView({ v: "expired", code: orderCode }), Math.min(2 ** 31 - 1, Math.max(0, orderExpiry - Date.now())))
     return () => clearTimeout(id)
-  }, [orderExpiry])
+  }, [orderExpiry, orderCode])
 
   async function pick(pkg: Package) {
     try {
@@ -106,7 +109,7 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
       return null
     } catch (e) {
       if (e instanceof CheckoutApiError && e.detail === "order_expired") {
-        setView({ v: "expired" })
+        setView({ v: "expired", code: order.order_code })
         return null
       }
       const key = errKey(e)
@@ -124,8 +127,16 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
     : view.v === "done" ? (coinsAdded(view.payment) ? "added" : "pending")
     : view.v
 
+  const account = studentName ? (
+    <div className="ck-acct">
+      <span aria-hidden>{[...studentName][0]}</span>
+      <p>{fill(t.account, { name: studentName })}</p>
+    </div>
+  ) : null
+  const title = screen === "packs" || screen === "pay" || screen === "added" || screen === "pending" || screen === "expired" ? t.heads[screen] : t.title
+
   return (
-    <Shell title={t.title} lead={studentName ? fill(t.account, { name: studentName }) : undefined} art={brand.art?.[screen]} result={screen === "added" || screen === "pending" || screen === "expired"}>
+    <Shell title={title} art={brand.art?.[screen]} result={screen === "added" || screen === "pending" || screen === "expired"}>
       {view.v === "loading" && <p className="ck-muted" role="status">{t.loading}</p>}
 
       {view.v === "error" && (
@@ -135,21 +146,7 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
         </>
       )}
 
-      {view.v === "packages" && (
-        <>
-          <h2>{t.pickPackage}</h2>
-          {view.notice && <p role="alert" className="ck-err">{t.errors[view.notice]}</p>}
-          {view.packages.map((p) => (
-            <button key={p.package_id} onClick={() => pick(p)} className="ck-pack">
-              <span>
-                <span className="ck-tag">{fill(t.coins, { coins: num(p.coins, brand.locale) })}</span>
-                {p.bonus_coins > 0 && <small>{fill(t.bonus, { bonus: num(p.bonus_coins, brand.locale) })}</small>}
-              </span>
-              <span className="ck-price">৳{num(p.amount_bdt, brand.locale)}</span>
-            </button>
-          ))}
-        </>
-      )}
+      {view.v === "packages" && <Packs packages={view.packages} balance={view.balance} account={account} notice={view.notice} brand={brand} onPick={pick} />}
 
       {view.v === "order" && !canPay(view.order) && (
         <>
@@ -158,13 +155,14 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
         </>
       )}
 
-      {view.v === "order" && canPay(view.order) && <OrderView key={view.order.order_code} order={view.order} t={t} locale={brand.locale} onSubmit={submit} onChange={() => changePackage(view.order)} />}
+      {view.v === "order" && canPay(view.order) && <OrderView key={view.order.order_code} order={view.order} t={t} locale={brand.locale} account={account} onSubmit={submit} onChange={() => changePackage(view.order)} />}
 
       {view.v === "expired" && (
         <>
           <span className="ck-badge ck-warn" aria-hidden>!</span>
           <h2>{t.expiredTitle}</h2>
           <p className="ck-muted">{t.expiredBody}</p>
+          <Copyable label={t.orderCode} value={view.code} t={t} />
           <button className="ck-btn" onClick={() => go()}>{t.newOrder}</button>
         </>
       )}
@@ -174,7 +172,70 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
   )
 }
 
-function OrderView({ order, t, locale, onSubmit, onChange }: { order: Order; t: CheckoutCopy; locale?: string; onSubmit: (o: Order, trx: string, payer: string) => Promise<ErrKey | null>; onChange: () => Promise<ErrKey | null> }) {
+function Progress({ step, t, locale }: { step: number; t: CheckoutCopy; locale?: string }) {
+  return (
+    <div className="ck-steps">
+      {[1, 2, 3].map((i) => <i key={i} className={i <= step ? "on" : undefined} />)}
+      <span>{fill(t.step, { n: num(step, locale) })}</span>
+    </div>
+  )
+}
+
+/** A value the student retypes in bKash, with a copy button. */
+function Copyable({ label, value, t }: { label: string; value: string; t: CheckoutCopy }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="ck-kv">
+      <span>{label}</span>
+      <b>{value}</b>
+      {/* No clipboard (old browser, http): the value stays selectable. */}
+      <button type="button" onClick={() => navigator.clipboard?.writeText(value).then(() => setCopied(true), () => {})}>
+        {copied ? t.copied : t.copy}
+      </button>
+    </div>
+  )
+}
+
+function Packs({ packages, balance, account, notice, brand, onPick }: { packages: Package[]; balance: number | null; account: React.ReactNode; notice?: ErrKey; brand: CheckoutBrand; onPick: (p: Package) => Promise<void> }) {
+  const t = brand.copy
+  const middle = packages.length === 3 ? 1 : 0
+  const [selected, setSelected] = useState(() => {
+    const wanted = packages.findIndex((p) => p.package_id === sessionStorage.getItem("ck-pack"))
+    return wanted < 0 ? middle : wanted
+  })
+  const [busy, setBusy] = useState(false)
+  const chosen = packages[selected]
+  return (
+    <>
+      <Progress step={1} t={t} locale={brand.locale} />
+      <h2>{t.pickPackage}</h2>
+      {balance !== null && <p className="ck-muted">{fill(t.balanceNow, { coins: num(balance, brand.locale) })}</p>}
+      {account}
+      {notice && <p role="alert" className="ck-err">{t.errors[notice]}</p>}
+      {packages.map((p, i) => (
+        <button key={p.package_id} type="button" className="ck-pack" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+          <i aria-hidden />
+          <span>
+            <span>
+              <b>{fill(t.coins, { coins: num(p.coins, brand.locale) })}</b>
+              {packages.length === 3 && i === middle && <span className="ck-tag ck-green">{t.suggested}</span>}
+            </span>
+            {p.bonus_coins > 0 && <span className="ck-tag">{fill(t.bonus, { bonus: num(p.bonus_coins, brand.locale) })}</span>}
+          </span>
+          <span className="ck-price">৳{num(p.amount_bdt, brand.locale)}</span>
+        </button>
+      ))}
+      {chosen && (
+        <button type="button" className="ck-btn" disabled={busy} onClick={async () => { setBusy(true); await onPick(chosen); setBusy(false) }}>
+          {fill(t.continue, { amount: num(chosen.amount_bdt, brand.locale) })}
+        </button>
+      )}
+      <p className="ck-muted ck-small ck-center">{t.once}</p>
+    </>
+  )
+}
+
+function OrderView({ order, t, locale, account, onSubmit, onChange }: { order: Order; t: CheckoutCopy; locale?: string; account: React.ReactNode; onSubmit: (o: Order, trx: string, payer: string) => Promise<ErrKey | null>; onChange: () => Promise<ErrKey | null> }) {
   const [trx, setTrx] = useState("")
   const [payer, setPayer] = useState("")
   const [error, setError] = useState<ErrKey | null>(null)
@@ -192,18 +253,18 @@ function OrderView({ order, t, locale, onSubmit, onChange }: { order: Order; t: 
 
   return (
     <>
+      <Progress step={2} t={t} locale={locale} />
       <div className="ck-row">
         <span className="ck-tag">{fill(t.coins, { coins: num(order.coins, locale) })}</span>
         <span className="ck-amount">৳{num(order.amount_bdt, locale)}</span>
       </div>
+      {account}
       <p className="ck-partner">{t.partnerLine}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={order.qr_image_url} alt={t.qrAlt} width={240} height={240} className="ck-qr" />
       <p className="ck-muted">{t.scanQr}</p>
-      <dl>
-        <div className="ck-kv"><dt>{t.merchantNumber}</dt><dd>{order.merchant_number}</dd></div>
-        <div className="ck-kv"><dt>{t.orderCode}</dt><dd>{order.order_code}</dd></div>
-      </dl>
+      <Copyable label={t.merchantNumber} value={order.merchant_number} t={t} />
+      <Copyable label={t.orderCode} value={order.order_code} t={t} />
       <p className="ck-muted ck-small">{fill(t.payBefore, { time })}</p>
 
       <form onSubmit={send} className="ck-form ck-divided">
@@ -232,11 +293,12 @@ function Done({ payment, balance, brand }: { payment: Payment; balance: number; 
   const added = coinsAdded(payment)
   return (
     <>
+      <Progress step={3} t={t} locale={brand.locale} />
       <span className={added ? "ck-badge" : "ck-badge ck-warn"} aria-hidden>{added ? "✓" : "…"}</span>
       <h2>{added ? t.doneAddedTitle : t.donePendingTitle}</h2>
       <p className="ck-muted">{added ? t.doneAddedBody : t.donePendingBody}</p>
-      <p className="ck-muted">{t.orderCode}: {payment.order_code}</p>
       <div className="ck-balance">{fill(t.balance, { coins: num(balance, brand.locale) })}</div>
+      <Copyable label={t.orderCode} value={payment.order_code} t={t} />
       <a className="ck-btn" href={brand.homeHref}>{t.backHome}</a>
     </>
   )

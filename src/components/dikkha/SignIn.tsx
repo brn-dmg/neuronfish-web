@@ -86,7 +86,7 @@ export function SignIn({ lang }: { lang: Lang }) {
   const restart = () => { setStep("phone"); setOtp(""); setError(null); setWait(0) }
   const shell = (screen: "signin" | "code" | "setup", children: React.ReactNode) => (
     <div lang={textLang}>
-      <Shell title={t.title} art={dikkhaArt[screen]}>{children}</Shell>
+      <Shell title={screen === "setup" ? t.title : t.heads[screen]} art={dikkhaArt[screen]}>{children}</Shell>
     </div>
   )
 
@@ -119,44 +119,44 @@ export function SignIn({ lang }: { lang: Lang }) {
   }
 
   return shell(step === "phone" ? "signin" : "code", (
-    <form
-      className="ck-form"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (step === "phone") send()
-        else verify()
-      }}
-    >
-      {step === "phone" ? (
-        <label>
-          {t.phoneLabel}
-          <input type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-        </label>
-      ) : (
-        <label>
-          {t.otpLabel}
-          <input className="ck-code" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} required />
-        </label>
-      )}
-      {error && (
-        <p role="alert" className="ck-err">
-          {t.errors[error]}
-        </p>
-      )}
-      <button className="ck-btn" disabled={busy}>
-        {step === "phone" ? t.sendCode : t.verify}
-      </button>
+    <>
+      <h2>{step === "phone" ? t.title : t.otpLabel}</h2>
       {step === "phone" && <GoogleButton onCredential={google} disabled={busy} orLabel={t.or} />}
-      {step === "otp" && (
-        <div className="ck-links">
-          <button type="button" className="ck-link" onClick={send} disabled={busy || wait > 0}>
-            {wait > 0 ? t.sendAgainIn.replace("{n}", digits(wait, textLang)) : t.sendAgain}
-          </button>
-          <button type="button" className="ck-link" onClick={restart}>
-            {t.changeNumber}
-          </button>
-        </div>
-      )}
-    </form>
+      <form
+        className="ck-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (step === "phone") send()
+          else verify()
+        }}
+      >
+        {step === "phone" ? (
+          <label>
+            {t.phoneLabel}
+            <input type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          </label>
+        ) : (
+          <input className="ck-code" aria-label={t.otpLabel} placeholder="••••••" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+        )}
+        {error && (
+          <p role="alert" className="ck-err">
+            {t.errors[error]}
+          </p>
+        )}
+        <button className="ck-btn" disabled={busy}>
+          {step === "phone" ? t.sendCode : t.verify}
+        </button>
+        {step === "otp" && (
+          <div className="ck-links">
+            <button type="button" className="ck-link" onClick={send} disabled={busy || wait > 0}>
+              {wait > 0 ? t.sendAgainIn.replace("{n}", digits(wait, textLang)) : t.sendAgain}
+            </button>
+            <button type="button" className="ck-link" onClick={restart}>
+              {t.changeNumber}
+            </button>
+          </div>
+        )}
+      </form>
+    </>
   ))
 }

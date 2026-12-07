@@ -29,6 +29,14 @@ export type CheckoutCopy = {
   backHome: string
   loading: string
   retry: string
+  step: string // {n}
+  balanceNow: string // {coins}
+  suggested: string
+  continue: string // {amount}
+  once: string
+  copy: string
+  copied: string
+  heads: { packs: string; pay: string; added: string; pending: string; expired: string }
   errors: {
     invalidPayer: string
     invalidTrx: string

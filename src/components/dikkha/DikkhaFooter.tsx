@@ -13,8 +13,8 @@ export function DikkhaFooter() {
   const t = getContent(lang)
   const base = lang === "en" ? "/dikkha/en" : "/dikkha"
   const links = [
-    { href: "/dikkha-ai/privacy", label: t.footer.privacy },
-    { href: "/dikkha-ai/terms", label: t.footer.terms },
+    { href: "/dikkha-ai/privacy", label: pathname === base ? t.footer.privacyFull : t.footer.privacy },
+    { href: "/dikkha-ai/terms", label: pathname === base ? t.footer.termsFull : t.footer.terms },
   ].map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)
   const socials = Object.entries(SOCIALS.dikkha).map(([name, url]) => (
     <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}</a>

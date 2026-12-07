@@ -65,7 +65,7 @@ export function Groups({ lang }: { lang: Lang }) {
             <div className="ph">
               <div className="sc">
                 <div className="gscr g1">
-                  <div className="apphead"><div className="h"><small>{tr(g.name)} · SSC {digits(2027, lang)}</small><b>{tr(["বিষয়", "Subjects"])}</b></div></div>
+                  <div className="apphead"><div className="h"><small>{tr(g.name)} · SSC {digits(2027, lang)}</small><b>{tr(["বিষয়", "Subjects"])}</b></div><span className="apill coinp"><i className="cdot" />{digits(85, lang)}</span></div>
                   <div className="glist">
                     {g.subjects.map((s, i) => {
                       const [done, all, state] = PROGRESS[i]

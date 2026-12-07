@@ -76,7 +76,6 @@ export function GoogleButton({ onCredential, disabled, orLabel }: { onCredential
   // Local mocks have no Google: a plain button signs in with a fake credential.
   return (
     <>
-      <div className="ck-or">{orLabel}</div>
       {live ? (
         <div ref={box} className={`flex justify-center ${disabled ? "pointer-events-none opacity-60" : ""}`} />
       ) : (
@@ -84,6 +83,7 @@ export function GoogleButton({ onCredential, disabled, orLabel }: { onCredential
           Continue with Google (test)
         </button>
       )}
+      <div className="ck-or">{orLabel}</div>
     </>
   )
 }

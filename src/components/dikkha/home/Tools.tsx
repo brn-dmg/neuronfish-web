@@ -1,5 +1,4 @@
 import { getContent } from "@/content/dikkha"
-import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
 import { Blobs, Fox, Heading } from "./shared"
 
@@ -22,7 +21,7 @@ export function Tools({ lang }: { lang: Lang }) {
             const clone = i >= t.items.length
             return (
               <article key={i} className="tool" aria-hidden={clone || undefined} data-clone={clone ? "" : undefined}>
-                <span className="ic">{digits((i % t.items.length) + 1, lang)}</span>
+                <span className={item.icon === "f" ? "ic en" : "ic"} aria-hidden>{item.icon}</span>
                 <h3>{item.name}</h3>
                 <p>{item.body}</p>
               </article>

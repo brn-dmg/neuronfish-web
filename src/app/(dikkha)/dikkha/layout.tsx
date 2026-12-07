@@ -3,6 +3,7 @@ import { DikkhaHeader } from "@/components/dikkha/DikkhaHeader"
 import { DikkhaFooter } from "@/components/dikkha/DikkhaFooter"
 import { SessionProvider } from "@/components/dikkha/SessionProvider"
 import "./dikkha.css"
+import "./pricing.css"
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" })
 const hindSiliguri = Hind_Siliguri({

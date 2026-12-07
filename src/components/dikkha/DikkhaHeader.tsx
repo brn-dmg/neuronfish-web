@@ -19,7 +19,7 @@ export function DikkhaHeader() {
         <div className="top">
           <Link href={base} className="logo">{t.brand}</Link>
           <nav className="links">
-            {(["how", "prices", "parents", "faq"] as const).map((id) => (
+            {(["how", "map", "today", "prices", "parents"] as const).map((id) => (
               <Link key={id} href={`${base}#${id}`}>{t.nav[id]}</Link>
             ))}
           </nav>
@@ -37,7 +37,6 @@ export function DikkhaHeader() {
                 </Link>
               ))}
             </div>
-            {checkoutEnabled && <Link href={`${base}/checkout`} className="buytop">{t.nav.buyCoins}</Link>}
             {checkoutEnabled && ready && (current ? (
               <>
                 {current.name && <span className="who">{current.name}</span>}
@@ -46,7 +45,7 @@ export function DikkhaHeader() {
             ) : (
               <Link href={`${base}/signin`} className="signin">
                 <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" /></svg>
-                <span>{t.auth.signIn}</span>
+                <span>{t.nav.account}</span>
               </Link>
             ))}
           </div>

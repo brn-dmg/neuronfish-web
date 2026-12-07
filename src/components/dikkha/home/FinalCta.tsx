@@ -14,11 +14,10 @@ export function FinalCta({ lang }: { lang: Lang }) {
           <Heading id="fi-t" text={cta.title} />
           <p className="lead">{cta.body}</p>
           <PlayButton label={hero.playLabel} />
-          {checkoutEnabled && (
-            <Link className="buy" href={lang === "en" ? "/dikkha/en/checkout" : "/dikkha/checkout"}>
-              <span>{hero.buy}</span> <span aria-hidden>→</span>
-            </Link>
-          )}
+          {/* Always here: narrow screens hide the header links, so this opens pricing on phones. */}
+          <Link className="buy" href={lang === "en" ? "/dikkha/en#prices" : "/dikkha#prices"}>
+            <span>{checkoutEnabled ? hero.buy : getContent(lang).nav.prices}</span> <span aria-hidden>→</span>
+          </Link>
         </div>
         <Fox pose="wave" className="final-fox" data-r="right" alt={cta.foxAlt} />
       </div>
