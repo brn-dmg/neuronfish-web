@@ -5,7 +5,8 @@ import { latinDigits, normalizePhone } from "@/lib/auth/types"
 import { canPay } from "@/lib/checkout/canPay"
 import { CheckoutApiError } from "@/lib/checkout/errors"
 import type { CheckoutApi, Order, Package, Payment } from "@/lib/checkout/types"
-import type { CheckoutBrand, CheckoutCopy } from "./brand"
+import type { CheckoutBrand, CheckoutCopy, CheckoutScreen } from "./brand"
+import { Shell } from "./Shell"
 
 type ErrKey = keyof CheckoutCopy["errors"]
 
@@ -37,13 +38,6 @@ function errKey(e: unknown): ErrKey {
 }
 
 const num = (n: number, locale?: string) => (locale ? n.toLocaleString(locale, { useGrouping: false }) : String(n))
-
-// Colors come from the layout's --ck-* variables, never from the brand config.
-const card = "rounded-2xl border border-(color:--ck-line) bg-(color:--ck-surface) p-5"
-const primary = "w-full rounded-xl bg-(color:--ck-primary) px-4 py-3 text-base font-medium text-(color:--ck-on-primary) disabled:opacity-60"
-const link = "text-sm text-(color:--ck-primary-ink) underline"
-const field = "w-full rounded-xl border border-(color:--ck-line-strong) bg-(color:--ck-surface) px-3 py-3 text-base text-(color:--ck-ink) outline-none focus:border-(color:--ck-primary)"
-const coinPill = "rounded-full bg-(color:--ck-coin-soft) px-2 py-0.5 text-sm font-medium text-(color:--ck-coin-ink)"
 
 export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; api: CheckoutApi; studentName: string | null }) {
   const t = brand.copy
@@ -124,55 +118,59 @@ export function Checkout({ brand, api, studentName }: { brand: CheckoutBrand; ap
     }
   }
 
-  return (
-    <div className="space-y-5">
-      <h1>{t.title}</h1>
-      {studentName && <div className="text-sm text-(color:--ck-muted)">{fill(t.account, { name: studentName })}</div>}
+  const screen: CheckoutScreen =
+    view.v === "packages" ? "packs"
+    : view.v === "order" ? (canPay(view.order) ? "pay" : "notready")
+    : view.v === "done" ? (coinsAdded(view.payment) ? "added" : "pending")
+    : view.v
 
-      {view.v === "loading" && <div className="text-(color:--ck-muted)">{t.loading}</div>}
+  return (
+    <Shell title={t.title} lead={studentName ? fill(t.account, { name: studentName }) : undefined} art={brand.art?.[screen]} result={screen === "added" || screen === "pending" || screen === "expired"}>
+      {view.v === "loading" && <p className="ck-muted" role="status">{t.loading}</p>}
 
       {view.v === "error" && (
-        <div className={`${card} space-y-3`}>
-          <p role="alert" className="text-(color:--ck-bad)!">{t.errors[view.key]}</p>
-          <button className={primary} onClick={() => go()}>{t.retry}</button>
-        </div>
+        <>
+          <p role="alert" className="ck-err">{t.errors[view.key]}</p>
+          <button className="ck-btn" onClick={() => go()}>{t.retry}</button>
+        </>
       )}
 
       {view.v === "packages" && (
-        <div className="space-y-3">
+        <>
           <h2>{t.pickPackage}</h2>
-          {view.notice && <p role="alert" className="text-(color:--ck-bad)!">{t.errors[view.notice]}</p>}
+          {view.notice && <p role="alert" className="ck-err">{t.errors[view.notice]}</p>}
           {view.packages.map((p) => (
-            <button key={p.package_id} onClick={() => pick(p)} className={`${card} flex w-full items-center justify-between text-left`}>
-              <span className="flex flex-col gap-1">
-                <span className={`${coinPill} self-start`}>{fill(t.coins, { coins: num(p.coins, brand.locale) })}</span>
-                {p.bonus_coins > 0 && <span className="text-sm text-(color:--ck-muted)">{fill(t.bonus, { bonus: num(p.bonus_coins, brand.locale) })}</span>}
+            <button key={p.package_id} onClick={() => pick(p)} className="ck-pack">
+              <span>
+                <span className="ck-tag">{fill(t.coins, { coins: num(p.coins, brand.locale) })}</span>
+                {p.bonus_coins > 0 && <small>{fill(t.bonus, { bonus: num(p.bonus_coins, brand.locale) })}</small>}
               </span>
-              <span className="text-lg font-semibold">৳{num(p.amount_bdt, brand.locale)}</span>
+              <span className="ck-price">৳{num(p.amount_bdt, brand.locale)}</span>
             </button>
           ))}
-        </div>
+        </>
       )}
 
       {view.v === "order" && !canPay(view.order) && (
-        <div className={`${card} space-y-3`}>
-          <p role="alert" className="text-(color:--ck-bad)!">{t.errors.payNotReady}</p>
-          <button className={primary} onClick={() => go()}>{t.retry}</button>
-        </div>
+        <>
+          <p role="alert" className="ck-err">{t.errors.payNotReady}</p>
+          <button className="ck-btn" onClick={() => go()}>{t.retry}</button>
+        </>
       )}
 
       {view.v === "order" && canPay(view.order) && <OrderView key={view.order.order_code} order={view.order} t={t} locale={brand.locale} onSubmit={submit} onChange={() => changePackage(view.order)} />}
 
       {view.v === "expired" && (
-        <div className={`${card} space-y-3`}>
+        <>
+          <span className="ck-badge ck-warn" aria-hidden>!</span>
           <h2>{t.expiredTitle}</h2>
-          <p>{t.expiredBody}</p>
-          <button className={primary} onClick={() => go()}>{t.newOrder}</button>
-        </div>
+          <p className="ck-muted">{t.expiredBody}</p>
+          <button className="ck-btn" onClick={() => go()}>{t.newOrder}</button>
+        </>
       )}
 
       {view.v === "done" && <Done payment={view.payment} balance={view.balance} brand={brand} />}
-    </div>
+    </Shell>
   )
 }
 
@@ -193,51 +191,53 @@ function OrderView({ order, t, locale, onSubmit, onChange }: { order: Order; t: 
   }
 
   return (
-    <div className="space-y-5">
-      <div className={`${card} space-y-4`}>
-        <div className="flex items-center justify-between">
-          <span className={coinPill}>{fill(t.coins, { coins: num(order.coins, locale) })}</span>
-          <span className="text-lg font-semibold">৳{num(order.amount_bdt, locale)}</span>
-        </div>
-        <p className="font-medium">{t.partnerLine}</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={order.qr_image_url} alt={t.qrAlt} width={240} height={240} className="mx-auto rounded-xl border border-(color:--ck-line)" />
-        <p>{t.scanQr}</p>
-        <dl className="space-y-2">
-          <div className="flex justify-between gap-4"><dt className="text-(color:--ck-muted)">{t.merchantNumber}</dt><dd className="font-semibold">{order.merchant_number}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-(color:--ck-muted)">{t.orderCode}</dt><dd className="font-semibold">{order.order_code}</dd></div>
-        </dl>
-        <div className="text-sm text-(color:--ck-muted)">{fill(t.payBefore, { time })}</div>
+    <>
+      <div className="ck-row">
+        <span className="ck-tag">{fill(t.coins, { coins: num(order.coins, locale) })}</span>
+        <span className="ck-amount">৳{num(order.amount_bdt, locale)}</span>
       </div>
+      <p className="ck-partner">{t.partnerLine}</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={order.qr_image_url} alt={t.qrAlt} width={240} height={240} className="ck-qr" />
+      <p className="ck-muted">{t.scanQr}</p>
+      <dl>
+        <div className="ck-kv"><dt>{t.merchantNumber}</dt><dd>{order.merchant_number}</dd></div>
+        <div className="ck-kv"><dt>{t.orderCode}</dt><dd>{order.order_code}</dd></div>
+      </dl>
+      <p className="ck-muted ck-small">{fill(t.payBefore, { time })}</p>
 
-      <form onSubmit={send} className={`${card} space-y-4`}>
-        <div className="text-sm text-(color:--ck-muted)">{t.payHint}</div>
-        <label className="block space-y-1">
-          <span className="text-sm text-(color:--ck-muted)">{t.trxLabel}</span>
-          <input className={field} value={trx} onChange={(e) => setTrx(e.target.value)} autoCapitalize="characters" autoComplete="off" required />
+      <form onSubmit={send} className="ck-form ck-divided">
+        <p className="ck-muted ck-small">{t.payHint}</p>
+        <label>
+          {t.trxLabel}
+          <input value={trx} onChange={(e) => setTrx(e.target.value)} autoCapitalize="characters" autoComplete="off" required />
         </label>
-        <label className="block space-y-1">
-          <span className="text-sm text-(color:--ck-muted)">{t.payerLabel}</span>
-          <input className={field} type="tel" inputMode="tel" placeholder="01XXXXXXXXX" value={payer} onChange={(e) => setPayer(e.target.value)} required />
+        <label>
+          {t.payerLabel}
+          <input type="tel" inputMode="tel" placeholder="01XXXXXXXXX" value={payer} onChange={(e) => setPayer(e.target.value)} required />
         </label>
-        {error && <p role="alert" className="text-sm text-(color:--ck-bad)!">{t.errors[error]}</p>}
-        <button className={primary} disabled={busy}>{t.submit}</button>
-        <button type="button" className={link} disabled={busy} onClick={async () => { setBusy(true); setError(await onChange()); setBusy(false) }}>{t.changePackage}</button>
+        {error && <p role="alert" className="ck-err">{t.errors[error]}</p>}
+        <button className="ck-btn" disabled={busy}>{t.submit}</button>
+        <button type="button" className="ck-link" disabled={busy} onClick={async () => { setBusy(true); setError(await onChange()); setBusy(false) }}>{t.changePackage}</button>
       </form>
-    </div>
+    </>
   )
 }
 
+// Anything else (pending, rejected, revoked) has no Coins yet.
+const coinsAdded = (p: Payment) => p.status === "unverified" || p.status === "verified"
+
 function Done({ payment, balance, brand }: { payment: Payment; balance: number; brand: CheckoutBrand }) {
   const t = brand.copy
-  const added = payment.status === "unverified" || payment.status === "verified" // anything else (pending, rejected, revoked) has no Coins yet
+  const added = coinsAdded(payment)
   return (
-    <div className={`${card} space-y-3`}>
+    <>
+      <span className={added ? "ck-badge" : "ck-badge ck-warn"} aria-hidden>{added ? "✓" : "…"}</span>
       <h2>{added ? t.doneAddedTitle : t.donePendingTitle}</h2>
-      <p>{added ? t.doneAddedBody : t.donePendingBody}</p>
-      <div className="text-sm text-(color:--ck-muted)">{t.orderCode}: {payment.order_code}</div>
-      <div><span className={coinPill}>{fill(t.balance, { coins: num(balance, brand.locale) })}</span></div>
-      <a className={`${primary} block text-center`} href={brand.homeHref}>{t.backHome}</a>
-    </div>
+      <p className="ck-muted">{added ? t.doneAddedBody : t.donePendingBody}</p>
+      <p className="ck-muted">{t.orderCode}: {payment.order_code}</p>
+      <div className="ck-balance">{fill(t.balance, { coins: num(balance, brand.locale) })}</div>
+      <a className="ck-btn" href={brand.homeHref}>{t.backHome}</a>
+    </>
   )
 }

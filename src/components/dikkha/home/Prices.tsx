@@ -4,6 +4,7 @@ import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
 import { createCheckoutApi, type Package } from "@/lib/checkout"
 import { checkoutEnabled } from "@/lib/checkout/flag"
+import { Blobs, Fox, Heading } from "./shared"
 
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "")
 
@@ -24,39 +25,44 @@ export async function Prices({ lang }: { lang: Lang }) {
   const { home, nav } = getContent(lang)
   const t = home.prices
   const packages = await loadPackages()
-  const card = "rounded-xl border border-dk-line bg-dk-bg px-4 py-4"
+  const checkout = lang === "en" ? "/dikkha/en/checkout" : "/dikkha/checkout"
   return (
-    <section id="prices" className="border-y border-dk-line bg-dk-surface">
-      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-12">
-        <h2 className="text-2xl!">{t.title}</h2>
-        <p className="max-w-2xl text-dk-muted!">{t.lead}</p>
-        <div className="grid items-start gap-4 md:grid-cols-2">
-          <div className={card}>
-            <div className="font-semibold">{t.freeTitle}</div>
-            <div className="text-sm text-dk-muted">{t.freeBody}</div>
+    <section className="tone-white" id="prices" aria-labelledby="pr-t">
+      <Blobs />
+      <div className="wrap">
+        <div className="head">
+          <Heading id="pr-t" text={t.title} />
+          <p className="lead">{t.lead}</p>
+        </div>
+        <div className="price">
+          <div className="free" data-r="left">
+            <h3>{t.freeTitle}</h3>
+            <p className="lead">{t.freeBody}</p>
+            <Fox pose="coin" className="prfox" />
           </div>
           {packages.length > 0 && (
-            <div className={`${card} grid gap-3`}>
-              <div className="font-semibold">{t.packsTitle}</div>
-              <ul className="grid gap-2">
-                {packages.map((p) => (
-                  <li key={p.package_id} className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-dk-coin-soft px-2.5 py-0.5 text-sm font-medium text-dk-coin-ink">
-                      {fill(t.pack, { amount: `৳${digits(p.amount_bdt, lang)}`, coins: digits(p.coins, lang) })}
-                    </span>
-                    {p.bonus_coins > 0 && <span className="text-sm text-dk-muted">{fill(t.bonus, { bonus: digits(p.bonus_coins, lang) })}</span>}
-                  </li>
-                ))}
-              </ul>
-              <div className="text-sm text-dk-muted">{checkoutEnabled ? t.payNote : t.payNoteSoon}</div>
+            <div className="packs" data-r="right">
+              <h3>{t.packsTitle}</h3>
+              {packages.map((p) => {
+                const row = (
+                  <>
+                    <b>{fill(t.pack, { coins: digits(p.coins, lang) })}</b>
+                    <span className="tk2">৳{digits(p.amount_bdt, lang)}</span>
+                    {p.bonus_coins > 0 && <small>{fill(t.bonus, { bonus: digits(p.bonus_coins, lang) })}</small>}
+                  </>
+                )
+                // A pack is a link only once the checkout is on.
+                return checkoutEnabled ? (
+                  <Link key={p.package_id} className="pack" href={checkout}>{row}</Link>
+                ) : (
+                  <div key={p.package_id} className="pack">{row}</div>
+                )
+              })}
+              {checkoutEnabled && <Link className="cta" href={checkout}>{nav.buyCoins}</Link>}
+              <p className="small">{checkoutEnabled ? t.payNote : t.payNoteSoon}</p>
             </div>
           )}
         </div>
-        {checkoutEnabled && (
-          <Link href={lang === "en" ? "/dikkha/en/checkout" : "/dikkha/checkout"} className="justify-self-start rounded-xl bg-dk-primary px-5 py-3 font-medium text-dk-on-primary">
-            {nav.buyCoins}
-          </Link>
-        )}
       </div>
     </section>
   )

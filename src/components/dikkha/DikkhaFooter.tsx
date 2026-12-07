@@ -8,29 +8,46 @@ import { SOCIALS } from "@/lib/social"
 
 // Privacy and terms are the existing main-site pages (their design is not changed in J2).
 export function DikkhaFooter() {
-  const lang = langFromPath(usePathname())
+  const pathname = usePathname()
+  const lang = langFromPath(pathname)
   const t = getContent(lang)
-  const LINKS = [
+  const base = lang === "en" ? "/dikkha/en" : "/dikkha"
+  const links = [
     { href: "/dikkha-ai/privacy", label: t.footer.privacy },
     { href: "/dikkha-ai/terms", label: t.footer.terms },
-  ]
-  const socials = Object.entries(SOCIALS.dikkha)
+  ].map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)
+  const socials = Object.entries(SOCIALS.dikkha).map(([name, url]) => (
+    <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+  ))
+
+  // The product page ends in a floating card; sign-in and checkout use a thin bar.
+  if (pathname !== base) {
+    return (
+      <footer className="foot-thin" lang={lang}>
+        <div className="wrap">
+          {links}
+          <span>{socials}</span>
+        </div>
+      </footer>
+    )
+  }
   return (
-    <footer className="border-t border-dk-line bg-dk-surface" lang={lang}>
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-dk-muted">
-        <nav className="flex gap-6">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:text-dk-ink">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex gap-6">
-          {socials.map(([name, url]) => (
-            <a key={name} href={url} target="_blank" rel="noopener noreferrer" className="capitalize hover:text-dk-ink">
-              {name}
-            </a>
-          ))}
+    <footer className="foot-card-wrap" lang={lang}>
+      <div className="fcard">
+        <div className="foot">
+          <div className="fbrand">
+            <div className="fid">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="fmark" src="/dikkha/fox/face.webp" width={56} height={56} alt="" />
+              <Link className="logo" href={base}>{t.brand}</Link>
+            </div>
+            <p>{t.footer.tagline}</p>
+            <p className="fsocial">{socials}</p>
+          </div>
+          <div>
+            <h4>{t.footer.policies}</h4>
+            <ul>{links.map((a) => <li key={a.key}>{a}</li>)}</ul>
+          </div>
         </div>
       </div>
     </footer>

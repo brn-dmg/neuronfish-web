@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Shell } from "@/components/checkout/Shell"
 import { formLang, getContent } from "@/content/dikkha"
+import { dikkhaArt } from "@/content/dikkha/brand"
 import { digits } from "@/content/dikkha/digits"
 import type { Lang } from "@/content/dikkha/lang"
 import { latinDigits, normalizePhone, type VerifyOtpResult } from "@/lib/auth"
@@ -30,9 +32,6 @@ function errorKey(e: unknown): keyof Errors {
 }
 
 const RESEND_SECONDS = 60 // the app waits 60 s too; the backend allows 3 codes per phone per hour
-
-const input = "w-full rounded-xl border border-dk-line-strong bg-dk-surface px-3 py-3 text-base outline-none focus:border-dk-primary focus:ring-2 focus:ring-dk-primary/30"
-const button = "w-full rounded-xl bg-dk-primary px-4 py-3 text-base font-medium text-dk-on-primary disabled:opacity-60"
 
 export function SignIn({ lang }: { lang: Lang }) {
   const t = getContent(lang).auth
@@ -84,75 +83,80 @@ export function SignIn({ lang }: { lang: Lang }) {
 
   if (!ready) return null
 
+  const restart = () => { setStep("phone"); setOtp(""); setError(null); setWait(0) }
+  const shell = (screen: "signin" | "code" | "setup", children: React.ReactNode) => (
+    <div lang={textLang}>
+      <Shell title={t.title} art={dikkhaArt[screen]}>{children}</Shell>
+    </div>
+  )
+
   if (current) {
-    return (
-      <div lang={textLang} className="space-y-4">
+    return shell("signin", (
+      <>
         <p>
           {t.signedInAs}{current.name && <> <strong>{current.name}</strong></>}
         </p>
-        <button className={button} onClick={session.signOut}>
+        <button className="ck-btn" onClick={session.signOut}>
           {t.signOut}
         </button>
-      </div>
-    )
+      </>
+    ))
   }
 
   if (step === "needs-setup") {
-    return (
-      <div lang={textLang} className="space-y-4">
-        <h2 className="text-xl font-semibold">{t.needsSetupTitle}</h2>
-        <p className="text-dk-muted!">{t.needsSetupBody}</p>
-        <a className={`${button} block text-center`} href={DIKKHA_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+    return shell("setup", (
+      <>
+        <h2>{t.needsSetupTitle}</h2>
+        <p className="ck-muted">{t.needsSetupBody}</p>
+        <a className="ck-btn" href={DIKKHA_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
           {t.getApp}
         </a>
-        <button type="button" className="w-full text-sm text-dk-primary-ink" onClick={() => { setStep("phone"); setOtp(""); setError(null); setWait(0) }}>
+        <button type="button" className="ck-link" onClick={restart}>
           {t.changeNumber}
         </button>
-      </div>
-    )
+      </>
+    ))
   }
 
-  return (
+  return shell(step === "phone" ? "signin" : "code", (
     <form
-      lang={textLang}
-      className="space-y-4"
+      className="ck-form"
       onSubmit={(e) => {
         e.preventDefault()
         if (step === "phone") send()
         else verify()
       }}
     >
-      <h2 className="text-xl font-semibold">{t.title}</h2>
       {step === "phone" ? (
-        <label className="block space-y-1">
-          <span className="text-sm text-dk-muted">{t.phoneLabel}</span>
-          <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        <label>
+          {t.phoneLabel}
+          <input type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
         </label>
       ) : (
-        <label className="block space-y-1">
-          <span className="text-sm text-dk-muted">{t.otpLabel}</span>
-          <input className={input} inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+        <label>
+          {t.otpLabel}
+          <input className="ck-code" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} required />
         </label>
       )}
       {error && (
-        <p role="alert" className="text-sm text-dk-bad!">
+        <p role="alert" className="ck-err">
           {t.errors[error]}
         </p>
       )}
-      <button className={button} disabled={busy}>
+      <button className="ck-btn" disabled={busy}>
         {step === "phone" ? t.sendCode : t.verify}
       </button>
       {step === "phone" && <GoogleButton onCredential={google} disabled={busy} orLabel={t.or} />}
       {step === "otp" && (
-        <div className="flex justify-between text-sm text-dk-primary-ink">
-          <button type="button" onClick={send} disabled={busy || wait > 0} className="disabled:text-dk-muted">
+        <div className="ck-links">
+          <button type="button" className="ck-link" onClick={send} disabled={busy || wait > 0}>
             {wait > 0 ? t.sendAgainIn.replace("{n}", digits(wait, textLang)) : t.sendAgain}
           </button>
-          <button type="button" onClick={() => { setStep("phone"); setOtp(""); setError(null); setWait(0) }}>
+          <button type="button" className="ck-link" onClick={restart}>
             {t.changeNumber}
           </button>
         </div>
       )}
     </form>
-  )
+  ))
 }

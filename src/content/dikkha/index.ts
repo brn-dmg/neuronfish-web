@@ -50,7 +50,7 @@ const checkout: CheckoutCopy = {
 export const en = {
   brand: "Dikkha",
   lang: { switchTo: "বাংলা", switchLabel: "Switch to Bangla" },
-  footer: { privacy: "Privacy", terms: "Terms" },
+  footer: { privacy: "Privacy", terms: "Terms", policies: "Policies", tagline: "An AI study app for SSC students, in Bangla." },
   meta: {
     title: "Dikkha: AI study assistant in Bangla for Class 9–10 (SSC 2027)",
     description: "Dikkha explains your Class 9–10 NCTB book in Bangla, chapter by chapter, with practice and model tests. Built for SSC 2027. Start free.",
@@ -62,33 +62,28 @@ export const en = {
     hero: {
       chip: "SSC 2027 · {n} days left",
       chipNoCount: "SSC 2027",
-      title: "Stuck while studying? Dikkha explains it in one minute",
+      daysLeft: "{n} days left",
+      // One entry per line of the headline; `highlight` is the green one.
+      title: ["Stuck while studying?", "Get it from", "your own book."],
+      highlight: 2,
       body: "Explanations in Bangla that follow your book's chapters, plus practice and model tests. Start for free.",
-      play: "Google Play",
       playLabel: "Get Dikkha on Google Play",
-      trust: ["In Bangla", "From the NCTB book", "For every study group"],
-      baghuAlt: "Baghu, the Dikkha mascot",
-      previewToday: "Today's work",
-      previewChapter: "Chapter 3 · Newton's laws",
-      previewChat: "Chat: \"How are force and acceleration related?\"",
+      buy: "Have the app? Sign in to buy Coins",
     },
-    chat: {
-      title: "However you write your question, Dikkha understands",
-      lead: "In Bangla, in English, or mixed. The answer comes in the language of your book.",
-      question: "newton er 2nd law ta ektu sohoj kore bolo",
-      answer: "Force = mass × acceleration. So the same force moves a light object faster.",
-      topic: "From Chapter 3 · Topic 3.3",
-    },
-    how: {
-      title: "In three steps",
+    ask: { kicker: "Bangla, English, or both?", title: "Ask it however it comes to you", label: "Sample student questions" },
+    story: {
+      kicker: "What happens when you get stuck",
+      title: "From question to answer, from answer to marks",
       steps: [
-        { title: "Today's work", body: "2–3 tasks every day, picked for you" },
-        { title: "Learn chapter by chapter", body: "Lessons, practice, questions and answers" },
-        { title: "Take a model test", body: "See how ready you are" },
+        { n: "1 · In the book", title: "Stuck on a line? Ask right there", body: "Select the line and tap Explain. You never have to leave the book." },
+        { n: "2 · With a photo", title: "Snap a question, understand it step by step", body: "From your textbook or a guide, it doesn't matter. Every step gets explained." },
+        { n: "3 · In Chat", title: "Answers in your book's own language", body: "You also see which chapter and Topic the answer came from." },
+        { n: "4 · On your paper", title: "Write it, photograph it, see your marks", body: "Answer a CQ on paper. Dikkha shows, point by point, where you earned and lost marks." },
       ],
     },
     features: {
-      title: "What you get",
+      kicker: "There's more",
+      title: "From studying to the exam, in one place",
       items: [
         { name: "Explain", body: "Select a line from your book" },
         { name: "Chat with photo", body: "Take a photo of your question" },
@@ -99,12 +94,9 @@ export const en = {
       ],
     },
     groups: {
-      title: "Whatever your study group",
-      items: [
-        { name: "Science", body: "Physics, Chemistry, Biology, Maths…" },
-        { name: "Business Studies", body: "Accounting, Finance…" },
-        { name: "Humanities", body: "History, Geography, Civics…" },
-      ],
+      kicker: "Study Group",
+      title: "Whichever group you're in",
+      lead: "Your subjects and chapters follow your group. Everything is laid out by chapter, just like your book.",
     },
     prices: {
       title: "Start free, buy Coins when you need them",
@@ -112,17 +104,25 @@ export const en = {
       freeTitle: "Free every week",
       freeBody: "Some free use of the AI features, renewed weekly",
       packsTitle: "Coin packs",
-      pack: "{amount} → {coins} Coins",
+      pack: "{coins} Coins",
       bonus: "+{bonus} bonus",
       payNote: "You can buy Coins on this website with bKash.",
       payNoteSoon: "Coin packs will be available on this website soon. You will pay with bKash.",
     },
     parents: {
-      title: "A weekly report for parents",
-      body: "Every Friday evening a short SMS says how many days your child studied and how ready they are. Chats are never shown.",
+      kicker: "For parents",
+      title: "See how far their preparation has come, every week",
+      points: [
+        { title: "A weekly SMS report", body: "Every Friday evening a short SMS says how many days your child studied and how ready they are. Chats are never shown." },
+        { title: "Chat is never shown", body: "A student's questions stay their own." },
+        { title: "Coins go to your child's account", body: "A parent can pay from their own bKash number. The Coins go to the child's account." },
+      ],
+      smsLabel: "Sample SMS · Friday",
+      sms: "Dikkha: Rafi studied 5 days this week. Readiness is 54%, up 3% from last week.",
     },
     faq: {
-      title: "Questions and answers",
+      kicker: "FAQ",
+      title: "What you might ask",
       items: [
         { q: "What is Dikkha?", a: "Dikkha is an AI study assistant. It explains your Class 9–10 NCTB book chapter by chapter in Bangla, and gives you practice and model tests." },
         { q: "Which class and study groups is it for?", a: "Class 9–10 (SSC), for all three study groups: Science, Business Studies and Humanities." },
@@ -134,7 +134,7 @@ export const en = {
         { q: "Which phones does it run on?", a: "You can get Dikkha from Google Play, and it runs well on ordinary Android phones." },
       ],
     },
-    cta: { title: "Start today", baghuAlt: "Baghu celebrating" },
+    cta: { title: "Next time you're stuck, open Dikkha", body: "Get the app and start free with practice.", foxAlt: "Professor Foxie" },
   },
   auth: {
     signIn: "Sign in",
@@ -173,7 +173,7 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]>
 // "গোপনীয়তা ও শর্ত" (Privacy and terms) is the only footer wording in the app copy deck.
 export const bn: DeepPartial<Content> = {
   lang: { switchTo: "English", switchLabel: "ইংরেজিতে দেখো" },
-  footer: { privacy: "গোপনীয়তা", terms: "শর্ত" },
+  footer: { privacy: "গোপনীয়তা", terms: "শর্ত", policies: "নীতি", tagline: "SSC পরীক্ষার্থীদের জন্য বাংলায় AI স্টাডি অ্যাপ।" },
   meta: {
     title: "Dikkha: SSC ২০২৭-এর জন্য বাংলায় AI পড়ার সহকারী",
     description: "তোমার বইয়ের অধ্যায় ধরে বাংলায় ব্যাখ্যা, প্র্যাকটিস আর মডেল টেস্ট। ক্লাস ৯–১০, SSC ২০২৭। বিনামূল্যে শুরু করো।",
@@ -184,33 +184,27 @@ export const bn: DeepPartial<Content> = {
     hero: {
       chip: "SSC ২০২৭ · {n} দিন বাকি",
       chipNoCount: "SSC ২০২৭",
-      title: "পড়ায় আটকে গেলে, ১ মিনিটে বুঝিয়ে দেবে Dikkha",
+      daysLeft: "{n} দিন বাকি",
+      title: ["পড়ায় আটকে গেছ?", "তোমার বই থেকেই", "বুঝে নাও।"],
+      highlight: 1,
       body: "তোমার বইয়ের অধ্যায় ধরে বাংলায় ব্যাখ্যা, প্র্যাকটিস আর মডেল টেস্ট। বিনামূল্যে শুরু করো।",
-      play: "Google Play",
       playLabel: "Google Play থেকে Dikkha নামাও",
-      trust: ["বাংলায়", "NCTB বই থেকে", "সব বিভাগের জন্য"],
-      baghuAlt: "Dikkha-র মাসকট বাঘু",
-      previewToday: "আজকের কাজ",
-      previewChapter: "অধ্যায় ৩ · নিউটনের সূত্র",
-      previewChat: "চ্যাট: \"বল আর ত্বরণ কীভাবে মিলে?\"",
+      buy: "অ্যাপ আছে? সাইন ইন করে কয়েন কেনো",
     },
-    chat: {
-      title: "তোমার প্রশ্ন যেভাবেই লেখো, বুঝে নেবে",
-      lead: "বাংলা, English বা মিশিয়ে। উত্তর আসবে তোমার বইয়ের ভাষায়।",
-      question: "newton er 2nd law ta ektu sohoj kore bolo",
-      answer: "বল = ভর × ত্বরণ। মানে একই বলে হালকা জিনিস বেশি দৌড়ায়।",
-      topic: "অধ্যায় ৩ · টপিক ৩.৩ থেকে",
-    },
-    how: {
-      title: "তিন ধাপে",
+    ask: { kicker: "বাংলা, English, না মিশিয়ে?", title: "যেভাবে মাথায় আসে, সেভাবেই জিজ্ঞেস করো", label: "শিক্ষার্থীর নমুনা প্রশ্ন" },
+    story: {
+      kicker: "আটকে গেলে যা হয়",
+      title: "প্রশ্ন থেকে উত্তর, উত্তর থেকে নম্বর",
       steps: [
-        { title: "আজকের কাজ", body: "প্রতিদিন ২–৩টা, তোমার জন্য বাছা" },
-        { title: "অধ্যায় ধরে শেখো", body: "পাঠ, প্র্যাকটিস, প্রশ্নোত্তর" },
-        { title: "মডেল টেস্ট দাও", body: "প্রস্তুতি কতটুকু, দেখো" },
+        { n: "১ · বইয়ের লাইনে", title: "যে লাইনে আটকে যাও, সেখানেই জিজ্ঞেস করো", body: "লাইনটা বেছে নাও, “ব্যাখ্যা করো” চাপো। বই ছেড়ে কোথাও যেতে হবে না।" },
+        { n: "২ · ছবি তুলে", title: "প্রশ্নের ছবি তোলো, ধাপে ধাপে বুঝে নাও", body: "বইয়ের অঙ্ক বা গাইডের প্রশ্ন, যাই হোক। প্রতিটি ধাপ বুঝিয়ে দেবে।" },
+        { n: "৩ · চ্যাটে", title: "উত্তর আসে তোমার বইয়ের ভাষায়", body: "কোন অধ্যায়ের কোন টপিক থেকে এলো, সেটাও দেখতে পাবে।" },
+        { n: "৪ · খাতার ছবিতে", title: "লিখে ছবি দাও, নম্বর দেখো", body: "CQ কাগজে লেখো। কোথায় নম্বর পেলে আর কোথায় হারালে, পয়েন্ট ধরে দেখাবে।" },
       ],
     },
     features: {
-      title: "যা যা পাবে",
+      kicker: "আরও যা পাবে",
+      title: "পড়া থেকে পরীক্ষা পর্যন্ত, এক জায়গায়",
       items: [
         { name: "বুঝিয়ে দাও", body: "বই থেকে সিলেক্ট করো" },
         { name: "চ্যাট + ছবি", body: "প্রশ্নের ছবি তোলো" },
@@ -221,12 +215,9 @@ export const bn: DeepPartial<Content> = {
       ],
     },
     groups: {
-      title: "তুমি যে বিভাগেরই হও",
-      items: [
-        { name: "বিজ্ঞান", body: "পদার্থ, রসায়ন, জীব, গণিত…" },
-        { name: "ব্যবসায় শিক্ষা", body: "হিসাববিজ্ঞান, ফিন্যান্স…" },
-        { name: "মানবিক", body: "ইতিহাস, ভূগোল, পৌরনীতি…" },
-      ],
+      kicker: "Study Group",
+      title: "তুমি যে গ্রুপেরই হও",
+      lead: "তোমার বিভাগ অনুযায়ী বিষয় আর অধ্যায় সাজানো থাকে, ঠিক তোমার বইয়ের মতো।",
     },
     prices: {
       title: "ফ্রি শুরু, দরকারে কয়েন",
@@ -234,17 +225,25 @@ export const bn: DeepPartial<Content> = {
       freeTitle: "প্রতি সপ্তাহে ফ্রি",
       freeBody: "AI-এর কাজে কিছু ফ্রি ব্যবহার, প্রতি সপ্তাহে নতুন করে",
       packsTitle: "কয়েন প্যাক",
-      pack: "{amount} → {coins} কয়েন",
+      pack: "{coins} কয়েন",
       bonus: "+{bonus} বোনাস",
       payNote: "এই ওয়েবসাইটে বিকাশ দিয়ে কয়েন কেনা যায়।",
       payNoteSoon: "শিগগিরই এই ওয়েবসাইটে কয়েন প্যাক পাওয়া যাবে। দাম দেবে বিকাশে।",
     },
     parents: {
-      title: "অভিভাবকদের জন্য সাপ্তাহিক রিপোর্ট",
-      body: "প্রতি শুক্রবার সন্ধ্যায় SMS: কতদিন পড়েছে, প্রস্তুতি কেমন। চ্যাট কখনো দেখানো হয় না।",
+      kicker: "অভিভাবকদের জন্য",
+      title: "সন্তানের প্রস্তুতি কতদূর, প্রতি সপ্তাহে জানুন",
+      points: [
+        { title: "প্রতি সপ্তাহে একটি SMS রিপোর্ট", body: "প্রতি শুক্রবার সন্ধ্যায় SMS: কতদিন পড়েছে, প্রস্তুতি কেমন। চ্যাট কখনো দেখানো হয় না।" },
+        { title: "চ্যাট কখনো দেখানো হয় না", body: "শিক্ষার্থীর ব্যক্তিগত প্রশ্ন তার নিজেরই থাকে।" },
+        { title: "সন্তানের অ্যাকাউন্টেই কয়েন", body: "অভিভাবক নিজের বিকাশ নম্বর থেকেও টাকা পাঠাতে পারেন। কয়েন যোগ হবে সন্তানের অ্যাকাউন্টে।" },
+      ],
+      smsLabel: "নমুনা SMS · শুক্রবার",
+      sms: "Dikkha: এই সপ্তাহে রাফি ৫ দিন পড়েছে। প্রস্তুতি ৫৪%, গত সপ্তাহের চেয়ে ৩% বেশি।",
     },
     faq: {
-      title: "প্রশ্নোত্তর",
+      kicker: "প্রশ্নোত্তর",
+      title: "যা জানতে চাও",
       items: [
         { q: "Dikkha কী?", a: "Dikkha একটি AI পড়ার সহকারী। ক্লাস ৯–১০-এর NCTB বইয়ের অধ্যায় ধরে বাংলায় ব্যাখ্যা, প্র্যাকটিস আর মডেল টেস্ট দেয়।" },
         { q: "কোন ক্লাস আর কোন বিভাগের জন্য?", a: "ক্লাস ৯–১০ (SSC)। বিজ্ঞান, ব্যবসায় শিক্ষা আর মানবিক, তিন বিভাগের জন্যই।" },
@@ -256,7 +255,7 @@ export const bn: DeepPartial<Content> = {
         { q: "কোন ফোনে চলে?", a: "Google Play থেকে Dikkha নামানো যায়। সাধারণ Android ফোনেও ভালো চলে।" },
       ],
     },
-    cta: { title: "আজই শুরু করো", baghuAlt: "উদ্‌যাপনে বাঘু" },
+    cta: { title: "পড়ায় আটকে গেছ? Dikkha খোলো।", body: "অ্যাপ ডাউনলোড করো, অনুশীলন দিয়ে ফ্রিতে শুরু করো।", foxAlt: "Professor Foxie" },
   },
   checkout: {
     title: "কয়েন কেনো",

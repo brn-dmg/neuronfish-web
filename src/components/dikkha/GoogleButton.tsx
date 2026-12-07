@@ -76,11 +76,11 @@ export function GoogleButton({ onCredential, disabled, orLabel }: { onCredential
   // Local mocks have no Google: a plain button signs in with a fake credential.
   return (
     <>
-      <p className="text-center text-sm text-dk-muted!">{orLabel}</p>
+      <div className="ck-or">{orLabel}</div>
       {live ? (
         <div ref={box} className={`flex justify-center ${disabled ? "pointer-events-none opacity-60" : ""}`} />
       ) : (
-        <button type="button" disabled={disabled} onClick={() => cb.current(MOCK_GOOGLE_TOKEN)} className="w-full rounded-xl border border-dk-line-strong bg-dk-surface px-4 py-3 text-base disabled:opacity-60">
+        <button type="button" disabled={disabled} onClick={() => cb.current(MOCK_GOOGLE_TOKEN)} className="ck-btn ck-ghost">
           Continue with Google (test)
         </button>
       )}

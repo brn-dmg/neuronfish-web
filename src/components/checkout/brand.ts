@@ -44,7 +44,11 @@ export type CheckoutCopy = {
   }
 }
 
+/** The screens that can carry a picture beside the card. */
+export type CheckoutScreen = "signin" | "code" | "setup" | "loading" | "packs" | "pay" | "notready" | "added" | "pending" | "expired" | "error"
+
 export type CheckoutBrand = {
+  art?: Partial<Record<CheckoutScreen, string>> // image URL per screen
   name: string
   /** For digits and times, e.g. "bn-BD". Omit for plain Latin digits and the browser's time format. */
   locale?: string
