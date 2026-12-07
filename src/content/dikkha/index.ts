@@ -142,7 +142,7 @@ export const en = {
       items: [
         { q: "What is Dikkha?", a: "An AI study app for SSC students. It explains your NCTB book in Bangla, chapter by chapter, with practice and model tests." },
         { q: "Which classes and groups is it for?", a: "Class 9 and 10 students in Science, Business Studies and Humanities." },
-        { q: "Is Dikkha free?", a: "Practice is always free. AI help is free up to a weekly amount, then it uses Coins." },
+        { q: "Is Dikkha free?", a: "Today's tasks and practice are always free. AI help is free up to a weekly amount, then it uses Coins." },
         { q: "What are Coins, and how do I buy them?", a: "Coins pay for AI features after your weekly free amount. You can buy them in the app, or on this website with bKash.", aSoon: "Coins pay for AI features after your weekly free amount. Buying them on this website with bKash is coming soon." },
         { q: "Are app and website accounts separate?", a: "No. One account and the same Coins. Sign in here the way you do in the app." },
         { q: "Can my parent see my Chat?", a: "No. Their report only shows study progress, never Chat." },

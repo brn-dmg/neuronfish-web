@@ -78,7 +78,7 @@ export function PricingDialog({ lang, packages }: { lang: Lang; packages: Packag
               <p>{checkoutEnabled ? L("কোনো সাবস্ক্রিপশন নেই। একবারই পেমেন্ট, বিকাশ দিয়ে।", "No subscription. One payment, with bKash.") : home.prices.payNoteSoon}</p>
               <div className="hacts">
                 <a className="btn" href={DIKKHA_PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">{L("অ্যাপ ডাউনলোড করো, ফ্রিতে শুরু করো", "Get the app, start free")}</a>
-                <button type="button" className="btn2" onClick={() => packsAt.current?.scrollIntoView({ behavior: "smooth" })}>{L("প্যাক দেখো", "See packs")} ↓</button>
+                {packages.length > 0 && <button type="button" className="btn2" onClick={() => packsAt.current?.scrollIntoView({ behavior: "smooth" })}>{L("প্যাক দেখো", "See packs")} ↓</button>}
               </div>
             </div>
             <div className="foxst" aria-hidden>

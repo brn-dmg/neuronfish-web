@@ -35,6 +35,7 @@ export function Hero({ lang }: { lang: Lang }) {
             ))}
           </h1>
           <p className="sub">{t.body}</p>
+          <ExamCountdown lang={lang} text={t.daysLeft} fallback="" className="sr-only" />
           <PlayButton label={t.playLabel} />
           {/* Always here: narrow screens hide the header links, so this opens pricing on phones. */}
           <Link className="buy" href={lang === "en" ? "/dikkha/en#prices" : "/dikkha#prices"}>

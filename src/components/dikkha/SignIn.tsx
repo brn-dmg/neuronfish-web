@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Shell } from "@/components/checkout/Shell"
 import { formLang, getContent } from "@/content/dikkha"
 import { dikkhaArt } from "@/content/dikkha/brand"
@@ -51,13 +51,22 @@ export function SignIn({ lang }: { lang: Lang }) {
     return () => clearTimeout(id)
   }, [wait])
 
+  const otpInput = useRef<HTMLInputElement>(null)
+  const clearOtp = () => {
+    setOtp("")
+    otpInput.current?.focus()
+  }
+
   async function run(fn: () => Promise<void>) {
     setBusy(true)
     setError(null)
     try {
       await fn()
     } catch (e) {
-      setError(errorKey(e))
+      const key = errorKey(e)
+      setError(key)
+      // The boxes are full, so a bad code must go before a new one can be typed.
+      if (key === "invalidOtp" || key === "otpExpired") clearOtp()
     } finally {
       setBusy(false)
     }
@@ -70,6 +79,7 @@ export function SignIn({ lang }: { lang: Lang }) {
       await auth.sendOtp(normalized)
       setStep("otp")
       setWait(RESEND_SECONDS)
+      clearOtp() // a resent code replaces the old one
     })
 
   // Phone code and Google give the same result.
@@ -130,6 +140,7 @@ export function SignIn({ lang }: { lang: Lang }) {
               <span key={i} aria-hidden className={i === Math.min(otp.length, OTP_LENGTH - 1) ? "at" : undefined}>{otp[i]}</span>
             ))}
             <input
+              ref={otpInput}
               aria-label={t.otpLabel}
               inputMode="numeric"
               autoComplete="one-time-code"
