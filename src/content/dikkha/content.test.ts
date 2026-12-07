@@ -28,3 +28,14 @@ test("Bangla lists replace the English list as a whole", () => {
   assert.equal(c.home.how.steps[0].title, bn.home?.how?.steps?.[0]?.title)
   assert.equal(getContent("en").home.how.steps[0].title, "Today's work")
 })
+
+test("sign-in and checkout have Bangla for every string", () => {
+  const missing = (e: object, b: object | undefined, path: string): string[] =>
+    Object.entries(e).flatMap(([k, v]) => {
+      const other = (b as Record<string, unknown> | undefined)?.[k]
+      if (typeof v === "object") return missing(v, other as object | undefined, `${path}.${k}`)
+      return other ? [] : [`${path}.${k}`]
+    })
+  assert.deepEqual(missing(en.checkout, bn.checkout, "checkout"), [])
+  assert.deepEqual(missing(en.auth, bn.auth, "auth"), [])
+})
