@@ -31,6 +31,7 @@ function errorKey(e: unknown): keyof Errors {
   }
 }
 
+const OTP_LENGTH = 6
 const RESEND_SECONDS = 60 // the app waits 60 s too; the backend allows 3 codes per phone per hour
 
 export function SignIn({ lang }: { lang: Lang }) {
@@ -123,14 +124,32 @@ export function SignIn({ lang }: { lang: Lang }) {
             <input type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
           </label>
         ) : (
-          <input className="ck-code" aria-label={t.otpLabel} placeholder="••••••" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} required />
+          // Six boxes drawn over one real input, so paste and SMS auto-fill keep working.
+          <div className="ck-otp">
+            {Array.from({ length: OTP_LENGTH }, (_, i) => (
+              <span key={i} aria-hidden className={i === Math.min(otp.length, OTP_LENGTH - 1) ? "at" : undefined}>{otp[i]}</span>
+            ))}
+            <input
+              aria-label={t.otpLabel}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/[^0-9০-৯]/g, "").slice(0, OTP_LENGTH))}
+              // Keep the caret at the end; a real selection (to replace the code) is left alone.
+              onSelect={(e) => {
+                const el = e.currentTarget
+                if (el.selectionStart === el.selectionEnd) el.setSelectionRange(el.value.length, el.value.length)
+              }}
+            />
+          </div>
         )}
         {error && (
           <p role="alert" className="ck-err">
             {t.errors[error]}
           </p>
         )}
-        <button className="ck-btn" disabled={busy}>
+        <button className="ck-btn" disabled={busy || (step === "otp" && otp.length < OTP_LENGTH)}>
           {step === "phone" ? t.sendCode : t.verify}
         </button>
         {step === "otp" && (
