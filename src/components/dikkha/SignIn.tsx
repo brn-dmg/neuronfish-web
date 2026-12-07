@@ -36,7 +36,7 @@ const RESEND_SECONDS = 60 // the app waits 60 s too; the backend allows 3 codes 
 export function SignIn({ lang }: { lang: Lang }) {
   const t = getContent(lang).auth
   const textLang = formLang(lang) // English if the Bangla form text is ever missing
-  const { ready, session, current, auth } = useSession()
+  const { ready, session, auth } = useSession()
   const [step, setStep] = useState<"phone" | "otp" | "needs-setup">("phone")
   const [phone, setPhone] = useState("")
   const [otp, setOtp] = useState("")
@@ -89,19 +89,6 @@ export function SignIn({ lang }: { lang: Lang }) {
       <Shell title={screen === "setup" ? t.title : t.heads[screen]} art={dikkhaArt[screen]}>{children}</Shell>
     </div>
   )
-
-  if (current) {
-    return shell("signin", (
-      <>
-        <p>
-          {t.signedInAs}{current.name && <> <strong>{current.name}</strong></>}
-        </p>
-        <button className="ck-btn" onClick={session.signOut}>
-          {t.signOut}
-        </button>
-      </>
-    ))
-  }
 
   if (step === "needs-setup") {
     return shell("setup", (
