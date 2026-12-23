@@ -6,7 +6,7 @@
 
 ## অ্যাপ ছাড়া
 
-যেকোনো ইমেইল ঠিকানা থেকে [contact@neuronfish.dev](mailto:contact@neuronfish.dev?subject=Delete%20my%20Dikkha%20account)-এ ইমেইল করো। ইমেইলে সেই ফোন নম্বর বা Google ইমেইল লেখো, যেটা দিয়ে তুমি সাইন ইন করেছিলে। সাবজেক্ট দাও **"Delete my Dikkha account"**। আমরা ৭ দিনের মধ্যে অ্যাকাউন্ট মুছে দেব, আর কাজ শেষ হলে উত্তর দেব।
+যেকোনো ইমেইল ঠিকানা থেকে [contact@neuronfish.dev](mailto:contact@neuronfish.dev?subject=Delete%20my%20Dikkha%20account)-এ ইমেইল করো। ইমেইলে সেই ফোন নম্বর বা Google ইমেইল লেখো, যেটা দিয়ে তুমি সাইন ইন করেছিলে। ইমেইলের বিষয়ে লেখো **"Delete my Dikkha account"**। আমরা ৭ দিনের মধ্যে অ্যাকাউন্ট মুছে দেব, আর কাজ শেষ হলে উত্তর দেব।
 
 ## যা মুছে যাবে
 
