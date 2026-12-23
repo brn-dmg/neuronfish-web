@@ -91,6 +91,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/dikkha-ai/delete-account" className="transition-colors hover:text-foreground">
+                  Dikkha AI Delete Account
+                </Link>
+              </li>
+              <li>
                 <Link href="/chhar/privacy" className="transition-colors hover:text-foreground">
                   Chhar Privacy
                 </Link>

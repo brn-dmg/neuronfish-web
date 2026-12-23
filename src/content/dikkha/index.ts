@@ -59,7 +59,7 @@ const checkout: CheckoutCopy = {
 export const en = {
   brand: "Dikkha",
   lang: { switchTo: "বাংলা", switchLabel: "Switch to Bangla" },
-  footer: { privacy: "Privacy", terms: "Terms", privacyFull: "Privacy policy", termsFull: "Terms of use", policies: "Policies", tagline: "An AI study app for SSC students, in Bangla." },
+  footer: { privacy: "Privacy", terms: "Terms", privacyFull: "Privacy policy", termsFull: "Terms of use", deleteAccount: "Delete account", policies: "Policies", tagline: "An AI study app for SSC students, in Bangla." },
   meta: {
     title: "Dikkha: AI study assistant in Bangla for Class 9–10 (SSC 2027)",
     description: "Dikkha explains your Class 9–10 NCTB book in Bangla, chapter by chapter, with practice and model tests. Built for SSC 2027. Start free.",
@@ -188,7 +188,7 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]>
 // "গোপনীয়তা ও শর্ত" (Privacy and terms) is the only footer wording in the app copy deck.
 export const bn: DeepPartial<Content> = {
   lang: { switchTo: "English", switchLabel: "ইংরেজিতে দেখো" },
-  footer: { privacy: "গোপনীয়তা", terms: "শর্ত", privacyFull: "গোপনীয়তা নীতি", termsFull: "ব্যবহারের শর্তাবলি", policies: "নীতি", tagline: "SSC পরীক্ষার্থীদের জন্য বাংলায় AI স্টাডি অ্যাপ।" },
+  footer: { privacy: "গোপনীয়তা", terms: "শর্ত", privacyFull: "গোপনীয়তা নীতি", termsFull: "ব্যবহারের শর্তাবলি", deleteAccount: "অ্যাকাউন্ট মুছে ফেলো", policies: "নীতি", tagline: "SSC পরীক্ষার্থীদের জন্য বাংলায় AI স্টাডি অ্যাপ।" },
   meta: {
     title: "Dikkha: SSC ২০২৭-এর জন্য বাংলায় AI পড়ার সহকারী",
     description: "তোমার বইয়ের অধ্যায় ধরে বাংলায় ব্যাখ্যা, প্র্যাকটিস আর মডেল টেস্ট। ক্লাস ৯–১০, SSC ২০২৭। বিনামূল্যে শুরু করো।",

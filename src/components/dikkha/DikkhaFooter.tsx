@@ -15,6 +15,7 @@ export function DikkhaFooter() {
   const links = [
     { href: "/dikkha-ai/privacy", label: pathname === base ? t.footer.privacyFull : t.footer.privacy },
     { href: "/dikkha-ai/terms", label: pathname === base ? t.footer.termsFull : t.footer.terms },
+    { href: "/dikkha-ai/delete-account", label: t.footer.deleteAccount },
   ].map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)
   const socials = Object.entries(SOCIALS.dikkha).map(([name, url]) => (
     <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}</a>
