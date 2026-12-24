@@ -131,7 +131,7 @@ export default function ProductsPage() {
                     variant="outline"
                     className="group/btn border-[#8b38bc]/40 bg-transparent text-[#c786e0] hover:bg-[#8b38bc]/15 hover:border-[#8b38bc]/60 hover:scale-[1.02] transition-all duration-200"
                   >
-                    <Link href="/products/dikkha" className="flex items-center gap-2">
+                    <Link href="/dikkha" className="flex items-center gap-2">
                       View Details <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
                     </Link>
                   </Button>

@@ -174,7 +174,7 @@ export default function ContactPage() {
               </p>
               <div className="flex flex-col gap-2">
                 <Button variant="outline" size="sm" asChild className="justify-start">
-                  <a href="/products/dikkha#faq">DIKKHA FAQ</a>
+                  <a href="/dikkha#faq">DIKKHA FAQ</a>
                 </Button>
                 <Button variant="outline" size="sm" asChild className="justify-start">
                   <a href="/products/chhar#faq">CHHAR FAQ</a>

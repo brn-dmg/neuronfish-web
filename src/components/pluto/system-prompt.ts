@@ -82,7 +82,7 @@ const DIKKHA_INFO = `
 DIKKHA AI: AI Study Assistant for Class 9-10 Students
 
 Play Store: https://play.google.com/store/apps/details?id=com.dikkhaai.app&pli=1
-Product page: https://neuronfish.dev/products/dikkha
+Product page: https://neuronfish.dev/dikkha
 
 Dikkha AI is an intelligent study companion built specifically for Class 9 and Class 10 students in Bangladesh following the NCTB curriculum. It helps students study smarter, not harder.
 

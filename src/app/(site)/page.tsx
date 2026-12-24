@@ -254,7 +254,7 @@ export default function HomePage() {
                 transition={{ duration: 0.65, delay: 0.4 }}
                 className="flex flex-wrap gap-2.5"
               >
-                <Link href="/products/dikkha" className="group inline-flex items-center gap-2 rounded-xl border border-[#8b38bc]/35 bg-[#8b38bc]/12 px-3 py-1.5 text-xs font-semibold text-[#d09be8] hover:border-[#8b38bc]/60 hover:bg-[#8b38bc]/20 transition-all duration-200">
+                <Link href="/dikkha" className="group inline-flex items-center gap-2 rounded-xl border border-[#8b38bc]/35 bg-[#8b38bc]/12 px-3 py-1.5 text-xs font-semibold text-[#d09be8] hover:border-[#8b38bc]/60 hover:bg-[#8b38bc]/20 transition-all duration-200">
                   <img src="/products/dikkha/dikkha-logo.svg" className="h-4 w-4 rounded" alt="" />
                   Dikkha AI
                   <ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
@@ -385,13 +385,13 @@ export default function HomePage() {
                       asChild
                       className="flex-1 group/btn bg-[#8b38bc] text-white hover:bg-[#7b2ea8]"
                     >
-                      <Link href="/products/dikkha" className="flex items-center gap-2">
+                      <Link href="/dikkha" className="flex items-center gap-2">
                         Discover Dikkha AI
                         <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
                       </Link>
                     </Button>
                     <Button asChild variant="outline" className="border-[#8b38bc]/35 hover:border-[#8b38bc]/60">
-                      <Link href="/products/dikkha#video" className="flex items-center gap-2">
+                      <Link href="/dikkha#how" className="flex items-center gap-2">
                         <Play className="h-4 w-4 text-[#c786e0]" />
                         Demo
                       </Link>

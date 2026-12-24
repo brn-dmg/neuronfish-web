@@ -37,12 +37,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: { bn: `${baseUrl}/dikkha`, en: `${baseUrl}/dikkha/en`, 'x-default': `${baseUrl}/dikkha` } },
     },
     {
-      url: `${baseUrl}/products/dikkha`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/products/chhar`,
       lastModified: new Date(),
       changeFrequency: 'weekly',

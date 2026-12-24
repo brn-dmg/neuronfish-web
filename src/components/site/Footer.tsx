@@ -39,7 +39,7 @@ export function Footer() {
             <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground">Products</h4>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="space-y-1.5">
-                <Link href="/products/dikkha" className="transition-colors hover:text-foreground">
+                <Link href="/dikkha" className="transition-colors hover:text-foreground">
                   DIKKHA
                 </Link>
                 <SocialLinks links={SOCIALS.dikkha} name="Dikkha" />
