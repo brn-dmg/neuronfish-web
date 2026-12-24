@@ -63,6 +63,8 @@ We automatically collect certain information about how you use the App:
 ### 1.4 Technical Data
 
 - **Device ID**: Unique identifier for your device
+- **Advertising ID**: Your device's Android advertising ID, used only to measure which of our ads led to an app install (see Meta below)
+- **Crash Reports**: Technical details when the app crashes, so we can fix the problem
 - **IP Address**: Your device's IP address (automatically collected by our servers)
 - **Log Data**: Error logs and diagnostic information for app improvement
 
@@ -110,6 +112,23 @@ We share your information with trusted third-party service providers who assist 
 - **Amazon Web Services (AWS)**:
   - Our backend infrastructure and content storage are hosted on AWS
   - AWS privacy notice: https://aws.amazon.com/privacy/
+
+- **Firebase (Google)**:
+  - Firebase Crashlytics receives crash reports and diagnostic information so we can fix bugs
+  - Firebase Cloud Messaging delivers study reminders and other notifications
+  - Google Sign-In lets you sign in with your Google account if you choose to
+  - Google privacy policy: https://policies.google.com/privacy
+
+- **PostHog**:
+  - We use PostHog to understand how the App is used (for example, which features are opened) and to watch recordings of app screens to find and fix problems
+  - Anything you type into text fields is hidden in these recordings
+  - PostHog privacy policy: https://posthog.com/privacy
+
+- **Meta (Facebook)**:
+  - We use the Meta SDK to measure whether our ads on Facebook and Instagram led to an install of the App
+  - It receives app events such as installing and opening the App, together with your device's advertising ID and basic device information
+  - It does not receive your chats, photos, phone number or study content
+  - Meta privacy policy: https://www.facebook.com/privacy/policy/
 
 - **Google Fonts**:
   - We use Google Fonts for UI typography
@@ -185,6 +204,8 @@ You can request a copy of your data by contacting us at the email address provid
 - **Profile Picture**: You can choose not to upload a profile picture
 - **Voice Input**: You can choose not to use speech-to-text features
 - **Image Uploads**: You can choose not to upload images in chat
+- **Advertising ID**: You can reset or delete your advertising ID at any time in your phone's settings (Settings > Google > Ads, or Settings > Privacy > Ads)
+- **Notifications**: You can turn off notifications in the App or in your phone's settings
 
 ---
 
@@ -202,6 +223,8 @@ Our App requests the following permissions on Android:
 
 - **Internet & Network State**: Required to connect to our servers and sync data
 - **Record Audio** (Microphone): Required for speech-to-text features (only used when you activate voice input)
+- **Camera**: Used only when you choose to take a photo of a question or of your written answer
+- **Notifications**: Used to send study reminders (you can turn them off)
 
 You can revoke these permissions at any time through your device settings, but this may limit app functionality.
 
@@ -216,6 +239,9 @@ Our App uses the following third-party services that have their own privacy poli
 | **Amazon Web Services (AWS)** | Backend API Hosting & Content Storage | https://aws.amazon.com/privacy/ |
 | **Google Fonts** | UI Typography | https://policies.google.com/privacy |
 | **Reve Systems** | SMS OTP Delivery | https://www.revesms.com/privacy-policy/ |
+| **Firebase (Google)** | Crash reports, notifications, Google Sign-In | https://policies.google.com/privacy |
+| **PostHog** | App usage analytics and screen recordings for fixing problems | https://posthog.com/privacy |
+| **Meta (Facebook)** | Measuring app installs from our ads | https://www.facebook.com/privacy/policy/ |
 
 We encourage you to review the privacy policies of these third-party services.
 
