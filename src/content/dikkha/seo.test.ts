@@ -14,7 +14,7 @@ for (const lang of ["bn", "en"] as const) {
     assert.ok(app && faq)
     assert.equal(app.downloadUrl, "https://play.google.com/store/apps/details?id=com.dikkhaai.app&pli=1")
     assert.equal(app.offers.price, "0")
-    assert.equal(app.publisher["@id"], "https://www.neuronfish.dev/#organization")
+    assert.equal(app.publisher["@id"], "https://neuronfish.dev/#organization")
     assert.equal(faq.mainEntity.length, getContent(lang).home.faq.items.length)
     for (const q of faq.mainEntity) assert.ok(q.name && q.acceptedAnswer.text)
   })

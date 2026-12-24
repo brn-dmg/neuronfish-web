@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     default: "NeuronFish - Enterprise AI systems and next-gen apps",
   },
   description: COMPANY.description,
-  metadataBase: new URL("https://www.neuronfish.dev"),
+  metadataBase: new URL("https://neuronfish.dev"),
   keywords: [
     "NeuronFish",
     "enterprise AI",
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://www.neuronfish.dev",
+    url: "https://neuronfish.dev",
     siteName: "NeuronFish",
     title: "NeuronFish - Enterprise AI systems and next-gen apps",
     description: COMPANY.description,

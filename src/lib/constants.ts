@@ -38,7 +38,7 @@ export const COMPANY = {
   tradeLicense: "TRAD/DNCC/048461/2025",
   foundingDate: "2026-08-12",
   teamNote: "Product and engineering team in Dhaka, Bangladesh.",
-  url: "https://www.neuronfish.dev",
+  url: "https://neuronfish.dev",
   tagline: "A technology company building enterprise AI systems and next-gen apps.",
   description:
     "NeuronFish, Inc. is a technology company. We design and build enterprise AI systems and modern applications, both as our own products and as the technology partner for the companies we work with.",

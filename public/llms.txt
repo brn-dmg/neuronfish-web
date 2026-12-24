@@ -28,5 +28,5 @@ NeuronFish, Inc. is incorporated in Delaware, United States. The engineering tea
 
 - Email: risad@neuronfish.dev
 - Phone: +880 1639 672704
-- Website: https://www.neuronfish.dev
-- Work: https://www.neuronfish.dev/work
+- Website: https://neuronfish.dev
+- Work: https://neuronfish.dev/work

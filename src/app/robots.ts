@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/private/', '/admin/'],
     },
-    sitemap: 'https://www.neuronfish.dev/sitemap.xml',
+    sitemap: 'https://neuronfish.dev/sitemap.xml',
   }
 }
 
